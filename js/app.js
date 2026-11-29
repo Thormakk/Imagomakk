@@ -819,6 +819,76 @@
     abrir: abrirPanel,
     cerrar: cerrarPanel
   };
+  if (!window.IMAGOMAKK_ESCRITORIO && panel && $("#grilla", panel)) (function() {
+    var env = $(".envoltura", panel), grilla = $("#grilla", panel);
+    var sin = function(t) {
+      return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    };
+    env.insertAdjacentHTML("afterbegin", '<label class="buscar-herr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>' + '<input type="search" placeholder="Herramientas" aria-label="Herramientas" autocomplete="off"><kbd data-no-traducir>Ctrl K</kbd></label><p class="buscar-nada" role="status" hidden></p>');
+    var inp = $(".buscar-herr input", env), nada = $(".buscar-nada", env);
+    function filtrar() {
+      var q = sin(inp.value.trim()), hay = 0;
+      $$(".herr", grilla).forEach(function(a) {
+        var h = C.herramientas && C.herramientas[a.dataset.slug];
+        var t = sin(a.textContent + " " + (h ? h.nombre : ""));
+        var si = !q || t.indexOf(q) >= 0;
+        a.classList.toggle("oculta-busq", !si);
+        if (si) hay++;
+      });
+      $$(".grupo", grilla).forEach(function(g) {
+        g.classList.toggle("oculta-busq", !!q && !$(".herr:not(.oculta-busq)", g));
+      });
+      nada.hidden = !q || hay > 0;
+      if (q && !hay) {
+        var m = "No hay herramientas con «{0}».";
+        nada.textContent = (window.TR ? TR(m) : m).split("{0}").join(inp.value.trim());
+      }
+    }
+    inp.addEventListener("input", filtrar);
+    inp.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        if (inp.value) {
+          inp.value = "";
+          filtrar();
+          e.stopPropagation();
+        }
+      } else if (e.key === "Enter") {
+        var a = $(".herr:not(.oculta-busq)", grilla);
+        if (a) {
+          e.preventDefault();
+          a.click();
+        }
+      }
+    });
+    botonHerr.addEventListener("click", function() {
+      if (!panel.hidden) setTimeout(function() {
+        inp.focus({
+          preventScroll: true
+        });
+      }, 60);
+    });
+    new MutationObserver(function() {
+      if (panel.hidden && inp.value) {
+        inp.value = "";
+        filtrar();
+      }
+    }).observe(panel, {
+      attributes: true,
+      attributeFilter: [ "hidden" ]
+    });
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        abrirPanel();
+        setTimeout(function() {
+          inp.focus({
+            preventScroll: true
+          });
+          inp.select();
+        }, 60);
+      }
+    });
+  })();
   (function() {
     var cab = $(".cabecera"), raiz = document.documentElement, ultimo = window.scrollY, oculta = false, pend = false;
     if (!cab) return;
@@ -2574,15 +2644,34 @@
     if (/^image\/(jpeg|png|webp|gif|avif|svg)/.test(f.type)) return '<img class="mini" alt="" src="' + URL.createObjectURL(f) + '">';
     return '<span class="mini">' + (f.name.match(/\.(\w+)$/) || [ , "" ])[1].toUpperCase().slice(0, 4) + "</span>";
   }
+  if (!window.IMAGOMAKK_ESCRITORIO && navigator.canShare && navigator.share) {
+    window.IMAGOMAKK_PUEDE_COMPARTIR = function(files) {
+      try {
+        return navigator.canShare({
+          files: files
+        });
+      } catch (e) {
+        return false;
+      }
+    };
+    window.IMAGOMAKK_COMPARTIR = function(files) {
+      navigator.share({
+        files: files
+      }).catch(function() {});
+    };
+  }
+  function compartible(files) {
+    return !!window.IMAGOMAKK_COMPARTIR && (!window.IMAGOMAKK_PUEDE_COMPARTIR || window.IMAGOMAKK_PUEDE_COMPARTIR(files));
+  }
   var MAX_RES = 5, VISIBLES_RES = 5;
   function filaResultado(x, i) {
     if (x.files.length > 1) {
-      return '<li class="res-fila res-grupo" data-i="' + i + '">' + miniResultado(x.files[0]) + '<span class="nombre">' + x.files.length + " archivos · " + peso(pesoDe(x)) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar" data-i="' + i + '">Descargar todos (ZIP)</button>' + '<button type="button" class="quitar ver-uno" data-r="ver" data-i="' + i + '" aria-expanded="false">Ver uno por uno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button type="button" class="quitar" data-r="quitar" data-i="' + i + '">Quitar</button></span>' + '<ul class="res-sub" hidden>' + x.files.map(function(f, j) {
+      return '<li class="res-fila res-grupo" data-i="' + i + '">' + miniResultado(x.files[0]) + '<span class="nombre">' + x.files.length + " archivos · " + peso(pesoDe(x)) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar" data-i="' + i + '">Descargar todos (ZIP)</button>' + (compartible(x.files) ? '<button type="button" class="quitar" data-r="compartir" data-i="' + i + '">Compartir</button>' : "") + '<button type="button" class="quitar ver-uno" data-r="ver" data-i="' + i + '" aria-expanded="false">Ver uno por uno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button type="button" class="quitar" data-r="quitar" data-i="' + i + '">Quitar</button></span>' + '<ul class="res-sub" hidden>' + x.files.map(function(f, j) {
         return "<li>" + miniResultado(f) + '<span class="nombre">' + esc(f.name) + (f._nota ? '<small class="res-nota">' + esc(f._nota) + "</small>" : "") + '</span><span class="peso">' + peso(f.size) + "</span>" + '<button type="button" class="boton-borde" data-r="bajar1" data-i="' + i + '" data-j="' + j + '">Descargar</button></li>';
       }).join("") + "</ul></li>";
     }
     var f = x.files[0];
-    return '<li class="res-fila" data-i="' + i + '">' + miniResultado(f) + '<span class="nombre">' + esc(f.name) + (x.nota ? '<small class="res-nota">' + esc(x.nota) + "</small>" : "") + '</span><span class="peso">' + peso(f.size) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar" data-i="' + i + '">Descargar</button>' + '<button type="button" class="quitar" data-r="quitar" data-i="' + i + '">Quitar</button>' + (/^image\//.test(f.type) ? '<button type="button" class="quitar" data-r="agregar" data-i="' + i + '">Agregar a la lista</button>' + (VISTA ? "" : '<button type="button" class="quitar" data-r="usar" data-i="' + i + '">Usar en otra herramienta</button>') : "") + "</span></li>";
+    return '<li class="res-fila" data-i="' + i + '">' + miniResultado(f) + '<span class="nombre">' + esc(f.name) + (x.nota ? '<small class="res-nota">' + esc(x.nota) + "</small>" : "") + '</span><span class="peso">' + peso(f.size) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar" data-i="' + i + '">Descargar</button>' + (compartible(x.files) ? '<button type="button" class="quitar" data-r="compartir" data-i="' + i + '">Compartir</button>' : "") + '<button type="button" class="quitar" data-r="quitar" data-i="' + i + '">Quitar</button>' + (/^image\//.test(f.type) ? '<button type="button" class="quitar" data-r="agregar" data-i="' + i + '">Agregar a la lista</button>' + (VISTA ? "" : '<button type="button" class="quitar" data-r="usar" data-i="' + i + '">Usar en otra herramienta</button>') : "") + "</span></li>";
   }
   function pintarResultados() {
     var r = $("#resultados");
@@ -2668,6 +2757,7 @@
         }
         if (b.dataset.r === "bajar") bajarBloque(x);
         if (b.dataset.r === "bajar1") descargar(x.files[+b.dataset.j]);
+        if (b.dataset.r === "compartir" && window.IMAGOMAKK_COMPARTIR) window.IMAGOMAKK_COMPARTIR(x.files);
         if (b.dataset.r === "ver") {
           var sub = $(".res-sub", filas[i]), abre = sub.hidden;
           b.setAttribute("aria-expanded", abre ? "true" : "false");
@@ -2735,6 +2825,9 @@
         var es = IM_ES(li);
         if (es.indexOf('"' + antes + '"') >= 0) li.textContent = es.split('"' + antes + '"').join('"' + t + '"');
       });
+    },
+    resultado: function(i) {
+      return resultados[i] ? resultados[i].files.slice() : [];
     },
     descargar: descargar,
     repintarLista: function() {
