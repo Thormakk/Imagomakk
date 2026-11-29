@@ -283,12 +283,50 @@
         if (!f) return;
         IMMotor.bitmap(f).then(function(b) {
           st.logo = b;
+          st.logoArchivo = f;
+          st.logoUrl = null;
           $("#nombre-logo").textContent = f.name;
           todo();
+          if (window.IMAGOMAKK_ESCRITORIO) {
+            var r = new FileReader;
+            r.onload = function() {
+              if (st.logoArchivo === f) st.logoUrl = r.result;
+            };
+            r.readAsDataURL(f);
+          }
         }, function(e) {
           IM.aviso(IM.textoError(e));
         });
       });
+      IM.extras["marca-de-agua"] = {
+        leer: function() {
+          var o = {
+            pos: st.pos
+          };
+          if (st.logoArchivo) o.logo = {
+            nombre: st.logoArchivo.name,
+            url: st.logoUrl || null
+          };
+          return o;
+        },
+        poner: function(o) {
+          if (o.pos) st.pos = o.pos;
+          if (o.logo && o.logo.url) fetch(o.logo.url).then(function(r) {
+            return r.blob();
+          }).then(function(b) {
+            var f = new File([ b ], o.logo.nombre, {
+              type: b.type
+            });
+            return IMMotor.bitmap(f).then(function(bm) {
+              st.logo = bm;
+              st.logoArchivo = f;
+              st.logoUrl = o.logo.url;
+              $("#nombre-logo").textContent = f.name;
+              todo();
+            });
+          }).catch(function() {}); else todo();
+        }
+      };
       var arr = null;
       v.capa.addEventListener("pointerdown", function(e) {
         var q = st.ultima;

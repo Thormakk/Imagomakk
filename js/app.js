@@ -815,6 +815,10 @@
   botonHerr.addEventListener("click", function() {
     if (panel.hidden) abrirPanel(); else cerrarPanel();
   });
+  window.IMPanel = {
+    abrir: abrirPanel,
+    cerrar: cerrarPanel
+  };
   (function() {
     var cab = $(".cabecera"), raiz = document.documentElement, ultimo = window.scrollY, oculta = false, pend = false;
     if (!cab) return;
@@ -1010,6 +1014,7 @@
     ubicarAnuncio();
     var anclaDestino = !VISTA && location.hash && !/^#\//.test(location.hash) && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (anclaDestino) anclaDestino.scrollIntoView(); else window.scrollTo(0, 0);
+    if (ESCRITORIO) document.dispatchEvent(new CustomEvent("imagomakk-ruta"));
   }
   var angosta = window.matchMedia("(max-width:779px)");
   function ubicarOpciones() {
@@ -1074,6 +1079,7 @@
       } catch (e) {}
       mostrar();
     };
+    window.IMAGOMAKK_IR = ir;
     window.addEventListener("popstate", function() {
       destino = null;
       mostrar();
@@ -1800,6 +1806,7 @@
   }
   var resultados = [], avisoResultados = "";
   var herrActual = null, oyentesArchivos = [], oyentesOpcion = [], enCurso = null;
+  var captura = null;
   function avisarArchivos() {
     condicionarOpciones();
     cerrarTanda();
@@ -2008,6 +2015,12 @@
       capa.cerrar();
       enCurso = null;
       viejo = avisoTok === avisoAntes;
+      if (captura) {
+        var cap = captura;
+        captura = null;
+        cap.ok(prep && prep.listos || []);
+        return prep;
+      }
       if (!prep || !prep.listos || !prep.listos.length) return prep;
       var l = prep.listos;
       var cruce = abrirTanda(l);
@@ -2055,6 +2068,12 @@
       capa.cerrar();
       enCurso = null;
       e = e || {};
+      if (captura) {
+        var cap2 = captura;
+        captura = null;
+        cap2.mal(e, e.codigo === "cancelado" ? "" : (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e));
+        return;
+      }
       contar({
         accion: "procesar",
         resultado: e.codigo === "cancelado" ? "cancelado" : "error-" + String(e.codigo || "general").toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40)
@@ -2521,6 +2540,13 @@
     pintarResultados();
   }
   function descargar(f) {
+    if (ESCRITORIO && window.IMAGOMAKK_GUARDAR) {
+      window.IMAGOMAKK_GUARDAR(f).catch(function(e) {
+        aviso("No se pudo guardar " + f.name + ".");
+        if (window.console) console.error(e);
+      });
+      return;
+    }
     if (ESCRITORIO && window.__TAURI__) {
       f.arrayBuffer().then(function(b) {
         return window.__TAURI__.core.invoke("guardar", new Uint8Array(b), {
@@ -2784,6 +2810,96 @@
     alElegirArchivo: function(f) {
       oyentesElegir.push(f);
     },
+    agregar: function(files) {
+      agregar(files);
+    },
+    hayArchivos: function() {
+      return archivos.length > 0;
+    },
+    archivosNuevos: function(files) {
+      archivos.forEach(function(a) {
+        if (a.url) URL.revokeObjectURL(a.url);
+        soltarCopiaOrig(a.id);
+      });
+      archivos = [];
+      Array.prototype.forEach.call(files, agregarArchivo);
+      pintar();
+    },
+    capturar: function(c) {
+      captura = c;
+    },
+    capturando: function() {
+      return !!captura;
+    },
+    procesarHerramienta: function() {
+      procesarHerramienta();
+    },
+    botonListo: function() {
+      var b = $("#procesar");
+      return !!b && !b.disabled;
+    },
+    ruta: function() {
+      return {
+        tipo: ruta.tipo,
+        slug: ruta.slug || ""
+      };
+    },
+    enCurso: function() {
+      return !!enCurso;
+    },
+    leerOpciones: function() {
+      var o = {};
+      $$(".h-opciones .desp").forEach(function(d) {
+        var r = IM_ES($(".desp-rotulo", d)).replace(/:$/, "");
+        o[r] = d.dataset.multi === "1" ? {
+          varias: $$('li[aria-selected="true"]', d).map(function(li) {
+            return IM_ES(li);
+          })
+        } : IM_ES($(".desp-valor", d));
+      });
+      camposOpciones().forEach(function(i, k) {
+        o["#" + k] = i.type === "checkbox" || i.type === "radio" ? i.checked : i.value;
+      });
+      var x = IM.extras[ruta.slug];
+      if (x && x.leer) o["*"] = x.leer();
+      return o;
+    },
+    extras: {},
+    ponerOpciones: function(o) {
+      if (!o) return;
+      $$(".h-opciones .desp").forEach(function(d) {
+        var r = IM_ES($(".desp-rotulo", d)).replace(/:$/, ""), v = o[r];
+        if (v == null) return;
+        if (d.dataset.multi === "1" && v.varias) {
+          $$("li", d).forEach(function(li) {
+            li.setAttribute("aria-selected", v.varias.indexOf(IM_ES(li)) >= 0 ? "true" : "false");
+          });
+          ponerValor(d, d.dataset.valorPropio ? IMHerramientas._valorMulti(d) : valorMulti(d));
+        } else {
+          var li = $$("li", d).filter(function(x) {
+            return IM_ES(x) === v;
+          })[0];
+          if (li) elegirValor(d, li);
+        }
+      });
+      camposOpciones().forEach(function(i, k) {
+        var v = o["#" + k];
+        if (v == null) return;
+        if (i.type === "checkbox" || i.type === "radio") i.checked = !!v; else i.value = v;
+        i.dispatchEvent(new Event("input", {
+          bubbles: true
+        }));
+        i.dispatchEvent(new Event("change", {
+          bubbles: true
+        }));
+      });
+      condicionarOpciones(true);
+      oyentesOpcion.forEach(function(f) {
+        f();
+      });
+      var x = IM.extras[ruta.slug];
+      if (x && x.poner && o["*"]) x.poner(o["*"]);
+    },
     elegido: function() {
       var i = archivos.findIndex(function(a) {
         return a.id === elegidoId;
@@ -2791,6 +2907,11 @@
       return i < 0 ? 0 : i;
     }
   };
+  function camposOpciones() {
+    return $$(".h-opciones input, .h-opciones select, .h-opciones textarea").filter(function(i) {
+      return i.type !== "file" && i.type !== "password" && i.type !== "button" && i.type !== "submit";
+    });
+  }
   var FORM = '<form class="escribinos" onsubmit="return false"><h3>Escribinos</h3><p>Contanos qué pasó, qué mejorarías o lo que quieras preguntar.</p>' + '<label>Tu mensaje<textarea rows="4"></textarea></label><label>Tu correo (opcional: dejalo solo si querés que te respondamos)<input type="email"></label>' + '<button type="submit" class="boton-principal">Enviar</button><p class="enviado" hidden>Recibido. Gracias por escribirnos.</p><p class="form-error" role="alert" hidden></p></form>';
   var configSitio = null;
   function config() {
@@ -2883,7 +3004,13 @@
       boton.disabled = true;
       boton.textContent = "Enviando…";
       var ts = f.closest("#ts-respuesta"), causa = ts && $(".ts-causas button[aria-pressed=true]", ts);
-      tokenNuevo(f).then(function(tk) {
+      (window.IMAGOMAKK_MENSAJE ? window.IMAGOMAKK_MENSAJE({
+        tipo: ts ? "te-sirvio" : "escribinos",
+        herramienta: ruta.tipo === "herramienta" ? ruta.slug : "",
+        causa: causa ? IM_ES(causa) : "",
+        mensaje: texto,
+        correo: correo
+      }) : tokenNuevo(f).then(function(tk) {
         if (tk === "") throw 0;
         return fetch("/api/mensaje", {
           method: "POST",
@@ -2899,7 +3026,7 @@
             token: tk
           })
         });
-      }).then(function(r) {
+      })).then(function(r) {
         if (!r.ok) throw 0;
         return r.json();
       }).then(function(d) {
@@ -2923,7 +3050,7 @@
     return nombres[nombres.length - 1];
   }
   function contar(d) {
-    if (VISTA || navigator.onLine === false) return;
+    if (VISTA && !window.IMAGOMAKK_CONTAR || navigator.onLine === false) return;
     d.herramienta = ruta.tipo === "herramienta" ? ruta.slug : "portada";
     var tot = archivos.reduce(function(s, a) {
       return s + a.file.size;
@@ -2936,6 +3063,10 @@
       return IM_ES($(".desp-rotulo", x)).replace(/:$/, "") + ": " + IM_ES($(".desp-valor", x));
     }).join(" · ").slice(0, 600);
     try {
+      if (window.IMAGOMAKK_CONTAR) {
+        window.IMAGOMAKK_CONTAR(d);
+        return;
+      }
       var cuerpo = JSON.stringify(d);
       if (!(navigator.sendBeacon && navigator.sendBeacon("/api/contar", new Blob([ cuerpo ], {
         type: "application/json"

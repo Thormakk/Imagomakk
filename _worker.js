@@ -4,7 +4,7 @@ let tablasListas = false;
 
 async function tablas(db) {
   if (tablasListas) return;
-  await db.batch([ db.prepare("CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, tipo TEXT NOT NULL, herramienta TEXT, causa TEXT, mensaje TEXT NOT NULL, correo TEXT)"), db.prepare("CREATE TABLE IF NOT EXISTS uso (dia TEXT NOT NULL, herramienta TEXT NOT NULL, accion TEXT NOT NULL, resultado TEXT NOT NULL, opciones TEXT NOT NULL, cantidad TEXT NOT NULL, tamano TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, herramienta, accion, resultado, opciones, cantidad, tamano))") ]);
+  await db.batch([ db.prepare("CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, tipo TEXT NOT NULL, herramienta TEXT, causa TEXT, mensaje TEXT NOT NULL, correo TEXT)"), db.prepare("CREATE TABLE IF NOT EXISTS pruebas (huella TEXT PRIMARY KEY, inicio TEXT NOT NULL)"), db.prepare("CREATE TABLE IF NOT EXISTS mensajes_app (huella TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (huella, dia))"), db.prepare("CREATE TABLE IF NOT EXISTS uso (dia TEXT NOT NULL, herramienta TEXT NOT NULL, accion TEXT NOT NULL, resultado TEXT NOT NULL, opciones TEXT NOT NULL, cantidad TEXT NOT NULL, tamano TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, herramienta, accion, resultado, opciones, cantidad, tamano))") ]);
   tablasListas = true;
 }
 
@@ -77,6 +77,41 @@ async function mensaje(req, env) {
   });
 }
 
+const MAX_MENSAJES_APP = 10;
+
+async function mensajeApp(d, env, h) {
+  if (!env.DB) return json({
+    ok: false
+  }, 503);
+  const texto = typeof d.mensaje === "string" ? d.mensaje.trim().slice(0, MAX_MENSAJE) : "";
+  const correo = corto(d.correo, MAX_CORREO);
+  if (!texto) return json({
+    ok: false,
+    error: "vacio"
+  }, 400);
+  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return json({
+    ok: false,
+    error: "correo"
+  }, 400);
+  await tablas(env.DB);
+  if (!await env.DB.prepare("SELECT 1 FROM pruebas WHERE huella = ?").bind(h).first()) return json({
+    ok: false,
+    error: "equipo"
+  }, 403);
+  const dia = hoy();
+  await env.DB.prepare("INSERT INTO mensajes_app (huella, dia, n) VALUES (?, ?, 1) ON CONFLICT (huella, dia) DO UPDATE SET n = n + 1").bind(h, dia).run();
+  const c = await env.DB.prepare("SELECT n FROM mensajes_app WHERE huella = ? AND dia = ?").bind(h, dia).first();
+  if (c && c.n > MAX_MENSAJES_APP) return json({
+    ok: false,
+    error: "muchos"
+  }, 429);
+  const herr = corto(d.herramienta);
+  await env.DB.prepare("INSERT INTO mensajes (fecha, tipo, herramienta, causa, mensaje, correo) VALUES (?, ?, ?, ?, ?, ?)").bind((new Date).toISOString(), d.tipo === "te-sirvio" ? "te-sirvio" : "escribinos", herr ? "app: " + herr : "app", corto(d.causa) || null, texto, correo || null).run();
+  return json({
+    ok: true
+  });
+}
+
 const RANGOS = [ "", "1", "2-5", "6-20", "21+", "<1 MB", "1-10 MB", "10-50 MB", "50 MB+" ];
 
 async function contar(req, env) {
@@ -84,7 +119,11 @@ async function contar(req, env) {
   if (!d) return new Response(null, {
     status: 400
   });
-  const h = corto(d.herramienta), a = corto(d.accion), r = corto(d.resultado);
+  return registrarUso(d, env, "");
+}
+
+async function registrarUso(d, env, prefijo) {
+  const h = corto(d.herramienta) && prefijo + corto(d.herramienta), a = corto(d.accion), r = corto(d.resultado);
   if (!/^[a-z0-9-]+$/.test(h) || !/^[a-z-]+$/.test(a) || !/^[a-z0-9:-]+$/.test(r)) return new Response(null, {
     status: 400
   });
@@ -378,6 +417,163 @@ async function clave(req, env, accion) {
   });
 }
 
+const DIAS_PRUEBA = 14;
+
+const ORIGEN_APP = /^(http:\/\/imago\.localhost|imago:\/\/localhost|tauri:\/\/localhost)$/;
+
+function cors(req, r) {
+  const o = req.headers.get("origin");
+  if (o && ORIGEN_APP.test(o)) {
+    r.headers.set("access-control-allow-origin", o);
+    r.headers.set("vary", "origin");
+  }
+  return r;
+}
+
+const huellaOk = h => typeof h === "string" && /^[0-9a-f]{64}$/.test(h);
+
+function esDeLaApp(env, lk) {
+  return !env.POLAR_BENEFICIO_APP || lk && lk.benefit_id === env.POLAR_BENEFICIO_APP;
+}
+
+async function app(req, env, accion) {
+  if (accion === "config") return json({
+    comprar: env.POLAR_COMPRAR_APP || null,
+    dias: DIAS_PRUEBA
+  });
+  const b = await leerJson(req);
+  const h = b && b.huella;
+  if (!huellaOk(h)) return json({
+    error: "huella"
+  }, 400);
+  if (accion === "prueba") {
+    if (!env.DB) return json({
+      error: "sin-base"
+    }, 503);
+    await tablas(env.DB);
+    await env.DB.prepare("INSERT OR IGNORE INTO pruebas (huella, inicio) VALUES (?, ?)").bind(h, (new Date).toISOString()).run();
+    const fila = await env.DB.prepare("SELECT inicio FROM pruebas WHERE huella = ?").bind(h).first();
+    const fin = new Date(new Date(fila.inicio).getTime() + DIAS_PRUEBA * 864e5);
+    return json({
+      inicio: fila.inicio,
+      fin: fin.toISOString(),
+      ahora: (new Date).toISOString()
+    });
+  }
+  if (accion === "mensaje") return mensajeApp(b, env, h);
+  if (accion === "contar") {
+    if (!env.DB) return new Response(null, {
+      status: 503
+    });
+    return registrarUso(b, env, "app-");
+  }
+  if (!env.POLAR_ORG) return json({
+    error: "sin-polar"
+  }, 503);
+  const k = textoClave(b.clave, 200), act = textoClave(b.activacion, 100);
+  if (accion === "activar") {
+    if (!k) return json({
+      estado: "invalida"
+    });
+    const r = await polar(env, "/v1/customer-portal/license-keys/activate", {
+      key: k,
+      label: textoClave(b.etiqueta, 60) || "PC",
+      conditions: {
+        huella: h
+      },
+      meta: {
+        huella: h
+      }
+    });
+    if (r.status === 200) {
+      if (!esDeLaApp(env, r.d.license_key)) {
+        await polar(env, "/v1/customer-portal/license-keys/deactivate", {
+          key: k,
+          activation_id: r.d.id
+        });
+        return json({
+          estado: "invalida"
+        });
+      }
+      return json({
+        estado: "activa",
+        activacion: r.d.id
+      });
+    }
+    if (r.status === 404 || r.status === 422) return json({
+      estado: "invalida"
+    });
+    if (r.status === 403) {
+      let lk0 = null;
+      try {
+        lk0 = await buscarClave(env, k);
+      } catch (e) {}
+      if (env.POLAR_BENEFICIO_APP && lk0 && !esDeLaApp(env, lk0)) return json({
+        estado: "invalida"
+      });
+      const det = String(r.d.detail || "");
+      if (/no longer active|revoked|disabled/i.test(det)) return json({
+        estado: "inactiva"
+      });
+      if (/limit/i.test(det) && lk0) {
+        const full = await polarOrg(env, "/v1/license-keys/" + encodeURIComponent(lk0.id));
+        const mia = (full.activations || []).find(a => a.meta && a.meta.huella === h);
+        if (mia) return json({
+          estado: "activa",
+          activacion: mia.id
+        });
+        return json({
+          estado: "sin-lugar",
+          activaciones: (full.activations || []).map(a => ({
+            id: a.id,
+            etiqueta: a.label,
+            fecha: a.created_at
+          }))
+        });
+      }
+    }
+    return json({
+      estado: "error"
+    }, 502);
+  }
+  if (!k || !act) return json({
+    vigente: false
+  });
+  if (accion === "validar") {
+    const r = await polar(env, "/v1/customer-portal/license-keys/validate", {
+      key: k,
+      activation_id: act,
+      conditions: {
+        huella: h
+      }
+    });
+    if (r.status === 200) return json({
+      vigente: (r.d.status === undefined || r.d.status === "granted") && esDeLaApp(env, r.d)
+    });
+    if (r.status === 404 || r.status === 422) return json({
+      vigente: false
+    });
+    return json({
+      error: "polar"
+    }, 502);
+  }
+  if (accion === "liberar") {
+    const r = await polar(env, "/v1/customer-portal/license-keys/deactivate", {
+      key: k,
+      activation_id: act
+    });
+    if (r.status === 204 || r.status === 200 || r.status === 404) return json({
+      ok: true
+    });
+    return json({
+      ok: false
+    }, 502);
+  }
+  return new Response(null, {
+    status: 404
+  });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -387,6 +583,18 @@ export default {
         turnstile: env.TURNSTILE_SITIO || null,
         comprar: env.POLAR_COMPRAR || null
       });
+      const ma = url.pathname.match(/^\/api\/app\/(config|prueba|activar|validar|liberar|mensaje|contar)$/);
+      if (ma) {
+        if (req.method === "OPTIONS") return cors(req, new Response(null, {
+          status: 204,
+          headers: {
+            "access-control-allow-methods": "POST, GET",
+            "access-control-allow-headers": "content-type",
+            "access-control-max-age": "86400"
+          }
+        }));
+        return cors(req, await app(req, env, ma[1]));
+      }
       if (url.pathname.startsWith("/api/")) {
         if (req.method !== "POST" || !mismoSitio(req)) return new Response(null, {
           status: 405
