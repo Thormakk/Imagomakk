@@ -806,10 +806,8 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .res-caja{container-type:inline-size}
 .res-acc{display:flex;align-items:center;gap:12px;flex:none}
 .res-acc button{white-space:nowrap}
-@container (max-width:760px){
-  .res-fila{flex-wrap:wrap;row-gap:6px}
-  .res-acc{flex-basis:100%;padding-left:calc(34px + 12px)}
-}
+.res-fila.res-dos{flex-wrap:wrap;row-gap:6px}
+.res-fila.res-dos .res-acc{flex-basis:100%;padding-left:calc(34px + 12px)}
 @container (max-width:380px){
   .res-acc{padding-left:0;flex-wrap:wrap;row-gap:4px}
 }
@@ -1028,7 +1026,3 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .buscar-herr:focus-within kbd{display:none}
 .buscar-nada{margin:-10px 0 24px;color:var(--sec)}
 .panel-herr .oculta-busq{display:none!important}
-@container (max-width:900px){
-  .res-fila{flex-wrap:wrap;row-gap:6px}
-  .res-acc{flex-basis:100%;padding-left:calc(34px + 12px)}
-}

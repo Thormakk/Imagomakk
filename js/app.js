@@ -2671,7 +2671,26 @@
       }).join("") + "</ul></li>";
     }
     var f = x.files[0];
-    return '<li class="res-fila" data-i="' + i + '">' + miniResultado(f) + '<span class="nombre">' + esc(f.name) + (x.nota ? '<small class="res-nota">' + esc(x.nota) + "</small>" : "") + '</span><span class="peso">' + peso(f.size) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar" data-i="' + i + '">Descargar</button>' + (compartible(x.files) ? '<button type="button" class="quitar" data-r="compartir" data-i="' + i + '">Compartir</button>' : "") + '<button type="button" class="quitar" data-r="quitar" data-i="' + i + '">Quitar</button>' + (/^image\//.test(f.type) ? '<button type="button" class="quitar" data-r="agregar" data-i="' + i + '">Agregar a la lista</button>' + (VISTA ? "" : '<button type="button" class="quitar" data-r="usar" data-i="' + i + '">Usar en otra herramienta</button>') : "") + "</span></li>";
+    return '<li class="res-fila" data-i="' + i + '">' + miniResultado(f) + '<span class="nombre" title="' + esc(f.name) + '">' + esc(f.name) + (x.nota ? '<small class="res-nota">' + esc(x.nota) + "</small>" : "") + '</span><span class="peso">' + peso(f.size) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar" data-i="' + i + '">Descargar</button>' + (compartible(x.files) ? '<button type="button" class="quitar" data-r="compartir" data-i="' + i + '">Compartir</button>' : "") + '<button type="button" class="quitar" data-r="quitar" data-i="' + i + '">Quitar</button>' + (/^image\//.test(f.type) ? '<button type="button" class="quitar" data-r="agregar" data-i="' + i + '">Agregar a la lista</button>' + (VISTA ? "" : '<button type="button" class="quitar" data-r="usar" data-i="' + i + '">Usar en otra herramienta</button>') : "") + "</span></li>";
+  }
+  var MIN_NOMBRE = 140, obsRes = window.ResizeObserver ? new ResizeObserver(function() {
+    medirResultados();
+  }) : null;
+  function medirResultados() {
+    $$("#resultados .res-fila").forEach(function(li) {
+      var n = $(":scope > .nombre", li);
+      if (!n) return;
+      li.classList.remove("res-dos");
+      if (n.getBoundingClientRect().width < MIN_NOMBRE) li.classList.add("res-dos");
+    });
+  }
+  function notasSinCorte() {
+    setTimeout(function() {
+      $$("#resultados .res-nota").forEach(function(n) {
+        var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), t;
+        while (t = w.nextNode()) if (/\d %/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/(\d) %/g, "$1 %");
+      });
+    }, 0);
   }
   function pintarResultados() {
     var r = $("#resultados");
@@ -2690,6 +2709,12 @@
     }
     r.innerHTML = avisoHtml() + '<div class="res-caja"><p class="res-rotulo">Resultados</p><ul class="res-lista">' + resultados.map(filaResultado).join("") + "</ul>" + '<div class="res-pie' + (resultados.length < 2 ? " uno" : "") + '"><button type="button" class="quitar-todos" data-r="todos"' + (resultados.length < 2 ? ' tabindex="-1" aria-hidden="true"' : "") + ">Quitar todos</button>" + '<button type="button" class="boton-principal bajar-todos" data-r="bajartodos"' + (resultados.length < 2 ? ' tabindex="-1" aria-hidden="true"' : "") + ">Descargar todos</button></div></div>" + '<p class="res-nota-borrado">Tus archivos y resultados se borran al cerrar o recargar la pestaña.</p>';
     var caja = $(".res-caja", r), ul = $(".res-lista", r), filas = $$(".res-fila", r);
+    medirResultados();
+    notasSinCorte();
+    if (obsRes) {
+      obsRes.disconnect();
+      obsRes.observe(caja);
+    }
     if (filas.length > VISIBLES_RES) {
       ul.style.maxHeight = filas[VISIBLES_RES].offsetTop - filas[0].offsetTop + "px";
       ul.classList.add("desborda");
