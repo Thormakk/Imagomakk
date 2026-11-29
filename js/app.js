@@ -2580,10 +2580,50 @@
   function bajarBloque(x) {
     if (x.files.length === 1) descargar(x.files[0]); else zipDe(x.files, x.nombreZip).then(descargar);
   }
+  var PATRONES_ARCHIVO = null;
+  function nombreSalida(n) {
+    var Dic = window.IM_DIC;
+    if (!Dic || !n || window.IM_LANG === "es") return n;
+    if (!PATRONES_ARCHIVO) {
+      PATRONES_ARCHIVO = Object.keys(Dic).filter(function(k) {
+        return k.indexOf("§archivo:") === 0;
+      }).map(function(k) {
+        var es = k.slice(9), rx = "^" + es.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{n\\\}/g, "(\\d+)").replace(/\\\{l\\\}/g, "([A-Z])") + "$";
+        return {
+          re: new RegExp(rx),
+          t: Dic[k],
+          largo: es.length
+        };
+      }).sort(function(a, b) {
+        return b.largo - a.largo;
+      });
+    }
+    var m = n.match(/^(.*?)(\.[A-Za-z0-9]{2,5})?$/), cuerpo = m[1], ext = m[2] || "";
+    var pre = "";
+    archivos.forEach(function(a) {
+      var b = a.file.name.replace(/\.[^.]+$/, "");
+      if (cuerpo.indexOf(b) === 0 && b.length > pre.length) pre = b;
+    });
+    var resto = cuerpo.slice(pre.length), guion = "";
+    if (pre && resto.charAt(0) === "-") {
+      guion = "-";
+      resto = resto.slice(1);
+    } else if (pre) return n;
+    for (var i = 0; i < PATRONES_ARCHIVO.length; i++) {
+      var r = resto.match(PATRONES_ARCHIVO[i].re);
+      if (!r) continue;
+      var j = 1, t = PATRONES_ARCHIVO[i].t.replace(/\{[nl]\}/g, function() {
+        return r[j++];
+      });
+      return pre + guion + t + ext;
+    }
+    return n;
+  }
   function entregar(l, prep, nombreZip) {
+    nombreZip = nombreZip && nombreSalida(nombreZip);
     var files = l.map(function(r) {
       var ext = (r.nombre.match(/\.(\w+)$/) || [ , "" ])[1].toLowerCase();
-      var f = new File([ r.blob ], r.nombre, {
+      var f = new File([ r.blob ], nombreSalida(r.nombre), {
         type: r.blob.type || MIME_EXT[ext] || "application/octet-stream"
       });
       f._nota = r.nota || "";
@@ -3348,11 +3388,14 @@
           html += '<div class="sa-caja" id="sa-caja"></div>';
           return;
         }
+        var TRe = function(x) {
+          return /support@thormakk\.dev|https?:\/\//.test(x) && window.TR ? TR(x) : x;
+        };
         if (b[0] === "q") {
-          html += "<details><summary>" + esc(b[1]) + "</summary><p>" + esc(b[2]).replace(/support@thormakk\.dev/g, '<a href="mailto:support@thormakk.dev">support@thormakk.dev</a>') + "</p></details>";
+          html += "<details><summary>" + esc(b[1]) + "</summary><p>" + esc(TRe(b[2])).replace(/support@thormakk\.dev/g, '<a href="mailto:support@thormakk.dev">support@thormakk.dev</a>') + "</p></details>";
           return;
         }
-        var t = esc(b[1]).replace(/(https?:\/\/[^\s]+?)([.,]?)(\s|$)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>$2$3').replace(/support@thormakk\.dev/g, '<a href="mailto:support@thormakk.dev">support@thormakk.dev</a>');
+        var t = esc(TRe(b[1])).replace(/(https?:\/\/[^\s]+?)([.,]?)(\s|$)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>$2$3').replace(/support@thormakk\.dev/g, '<a href="mailto:support@thormakk.dev">support@thormakk.dev</a>');
         var ancla = b[0] === "h2" ? ' id="' + b[1].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + '"' : "";
         html += "<" + b[0] + ancla + ">" + t + "</" + b[0] + ">";
         if (b[0] === "h1") document.title = b[1] + " — Imagomakk";
