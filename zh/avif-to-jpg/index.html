@@ -58,7 +58,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 </div>
 </div>
 <div class="panel-herr" hidden="" id="panel-herr"><div class="envoltura">
-<p class="nota" hidden="" id="nota">已选中：接收您添加的所有文件。灰色：无法处理这些文件;点击它们时，你会看到原因。</p>
+<p class="nota" hidden="" id="nota">高亮显示：可以处理你拖入的所有文件。灰色显示：无法处理这些文件；点击可查看原因。</p>
 <p class="nota nota-usar" hidden="" id="nota-usar"></p>
 <div class="grilla" id="grilla">
 <div class="grupo"><h3>人工智能</h3>
@@ -93,7 +93,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 </div>
 <div class="grupo"><h3>制作</h3>
 <a class="herr" data-slug="marca-de-agua" href="/zh/watermark/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="1" width="18" x="3" y="4"></rect><path d="M7 15.5 10 8l3 7.5M8.2 13h3.6M15 8v7.5"></path></svg><span>水印</span><span aria-hidden="true" class="punto"></span></a>
-<a class="herr" data-slug="agregar-texto-y-dibujos" href="/zh/add-text-and-drawings/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="1" width="18" x="3" y="4"></rect><path d="M7 8h6M10 8v7"></path><path d="m14.5 16.5 4-4 1.5 1.5-4 4h-1.5z"></path></svg><span>添加文本和绘图</span><span aria-hidden="true" class="punto"></span></a>
+<a class="herr" data-slug="agregar-texto-y-dibujos" href="/zh/add-text-and-drawings/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="1" width="18" x="3" y="4"></rect><path d="M7 8h6M10 8v7"></path><path d="m14.5 16.5 4-4 1.5 1.5-4 4h-1.5z"></path></svg><span>添加文字和绘图</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="crear-meme" href="/zh/create-meme/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="1" width="18" x="3" y="4"></rect><path d="M7 7.5h10M8.5 16.5h7"></path><circle cx="12" cy="12" r="1.6"></circle></svg><span>制作表情包</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="collage" href="/zh/collage/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="10" rx="1" width="8" x="3" y="3"></rect><rect height="6" rx="1" width="8" x="13" y="3"></rect><rect height="10" rx="1" width="8" x="13" y="11"></rect><rect height="6" rx="1" width="8" x="3" y="15"></rect></svg><span>拼贴</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="crear-gif" href="/zh/create-gif/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="14" rx="1" width="18" x="3" y="5"></rect><path d="M10 9v6l5-3z"></path></svg><span>制作 GIF</span><span aria-hidden="true" class="punto"></span></a>
@@ -113,7 +113,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <div id="lugar-zona-portada">
 <div class="zona" id="zona">
 <div class="vacia">
-<p class="zona-titulo">将您的图片拖到这里：JPG、PNG、WebP、HEIC、AVIF、SVG、RAW 等</p>
+<p class="zona-titulo">把你的图片拖到这里：JPG、PNG、WebP、HEIC、AVIF、SVG、RAW等</p>
 <button class="boton-elegir" data-elegir="" type="button">或者从电脑中选择它们</button>
 </div>
 <div class="llena">
@@ -128,14 +128,14 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 </section>
 <aside aria-label="广告" class="anuncio anuncio-franja"><div>固定广告位 <b class="t728">728 × 90</b><b class="t468">468 × 60</b><small data-anuncio-carga=""></small></div></aside>
 </div></div>
-<div id="vista-herramienta"><div class="envoltura prerender"><h1>AVIF 转 JPG</h1><p class="bajada">将你的AVIF图片本地转换为JPG（无需上传到任何服务器）。</p><section><h2>选项</h2><p>转换为：JPG ·PNG ·WebP ·AVIF。</p><p>质量：高·中等·低。</p><p>透明部件背景：白色·黑色。</p><p>结果：每张图片一个文件 ·全部集中在一个 ZIP 中。</p></section><section><h2>操作步骤</h2><ol><li>将图片拖到顶部区域。</li><li>选择要转换为哪种格式。</li><li>点击“转换为 JPG”。查看结果后点击“下载”。</li></ol></section><section><h2>常见问题</h2><details><summary>哪种格式更适合我？</summary><p>JPG 用于你准备发送或上传到任何地方的照片。用于截图、绘图或带透明度的图片使用 PNG。WebP 和 AVIF 更轻，质量相同，且支持当前浏览器。</p></details><details><summary>它会失去画质吗？</summary><p>在 PNG 中，没有。在 JPG、WebP 和 AVIF 中，你选择画质：在“高”时差别几乎看不出来。</p></details><details><summary>切换到 JPG 时透明度会发生什么变化？</summary><p>JPG 不支持透明度：透明部分保持您在“透明部件的背景”中选择的颜色。</p></details><details><summary>我的文件是不是上传到了某个地方？</summary><p>没有。它们会在你的浏览器中处理，不会离开你的电脑。</p></details><details><summary>我的原始文件会变吗？</summary><p>不。结果总是一份新的副本，原件会保持在你电脑上的原样。</p></details><details><summary>离线也能用吗？</summary><p>是的。页面一旦加载，即使断网也能正常使用。打开 HEIC 和 RAW 照片并将其保存到 AVIF，第一次下载所需内容后再保存到浏览器中。</p></details></section></div></div>
+<div id="vista-herramienta"><div class="envoltura prerender"><h1>AVIF 转 JPG</h1><p class="bajada">将你的AVIF图片本地转换为JPG（无需上传到任何服务器）。</p><section><h2>选项</h2><p>转换为：JPG · PNG · WebP · AVIF。</p><p>质量：高 · 中等 · 低。</p><p>透明部分的背景：白色 · 黑色。</p><p>结果：每张图片一个文件 · 全部打包成一个 ZIP。</p></section><section><h2>操作步骤</h2><ol><li>把你的图片拖到上方区域。</li><li>选择要转换为哪种格式。</li><li>点击“转换为 JPG”。查看结果后点击“下载”。</li></ol></section><section><h2>常见问题</h2><details><summary>哪种格式更适合我？</summary><p>JPG 适合要发送或上传到任何地方的照片。PNG 适合截图、绘图或带透明度的图像。WebP 和 AVIF 在相同质量下更小，且当前浏览器支持它们。</p></details><details><summary>它会失去画质吗？</summary><p>在 PNG 中不会。在 JPG、WebP 和 AVIF 中，你选择画质：在“高”时差别几乎看不出来。</p></details><details><summary>切换到 JPG 时透明度会发生什么变化？</summary><p>JPG 不支持透明度：透明部分会变成你在“透明部分的背景”中选择的颜色。</p></details><details><summary>我的文件是不是上传到了某个地方？</summary><p>没有。它们会在你的浏览器中处理，不会离开你的电脑。</p></details><details><summary>我的原始文件会变吗？</summary><p>不。结果总是一份新的副本，原件会保持在你电脑上的原样。</p></details><details><summary>离线也能用吗？</summary><p>是的。页面一旦加载完成，即使你失去网络连接，页面也能正常使用。要打开 HEIC 和RAW照片并保存到AVIF，需要先下载所需内容，然后保存在浏览器中。</p></details></section></div></div>
 <div hidden="" id="vista-texto"></div>
 </main>
 <footer class="pie">
 <div class="envoltura columnas">
 <div><h4>Imagomakk</h4><a data-abrir-herr="" href="/zh/">工具</a><a href="/zh/faq/">常见问题</a><a href="/zh/about-imagomakk/">关于</a><a class="pie-sa" href="/zh/imagomakk-without-ads/">无广告</a><a href="/zh/write-to-us/">联系方式：support@thormakk.dev</a></div>
 <div><h4>法律信息</h4><a href="/zh/privacy-policy/">隐私政策</a><a href="/zh/terms-and-conditions/">条款和条件</a><a href="/zh/open-source/">开源（AGPL）</a><a href="/zh/open-source/#licencia-comercial">商业许可证</a></div>
-<div><h4>支持 Imagomakk</h4><span>Imagomakk 是免费的。如果它对你有帮助，你也想支持它，你可以捐款。</span><span class="donar"><a href="https://ko-fi.com/thormakk" rel="noopener" target="_blank">银行卡（Ko-fi）</a><a data-cripto="bc1qtjrfa2qupee3xncfqla4jj95jtydecwfm0nrt8" href="#">Bitcoin</a><a data-cripto="TRBEfk1zZRbWmrBLzixUrYy8QRZN3ka9mc" href="#">USDT（TRON 网络）</a><a data-cripto="DsVTnv6ynYFkE3skEUktvUoupTbg95a6pffXjayfvcxP" href="#">Solana</a></span><span>当你选择加密货币时，地址会被复制，然后你从钱包中转账。Imagomakk 不处理付款，也不查看你的付款详情。</span></div>
+<div><h4>支持 Imagomakk</h4><span>Imagomakk 是免费的。如果它对你有帮助，而你想支持它，你可以捐款。</span><span class="donar"><a href="https://ko-fi.com/thormakk" rel="noopener" target="_blank">银行卡（Ko-fi）</a><a data-cripto="bc1qtjrfa2qupee3xncfqla4jj95jtydecwfm0nrt8" href="#">Bitcoin</a><a data-cripto="TRBEfk1zZRbWmrBLzixUrYy8QRZN3ka9mc" href="#">USDT（TRON 网络）</a><a data-cripto="DsVTnv6ynYFkE3skEUktvUoupTbg95a6pffXjayfvcxP" href="#">Solana</a></span><span>当你选择一种加密货币时，其地址会被复制，你会从钱包中发送转账。Imagomakk 不处理支付，也不会查看你的支付详情。</span></div>
 </div>
 <div class="banda"><div class="envoltura">
 <a aria-label="Thormakk，thormakk.dev" href="https://thormakk.dev" rel="noopener" target="_blank"><img alt="" height="40" src="/img/thormakk.png" width="40"/><span class="nombre-thormakk">Thormakk</span></a>

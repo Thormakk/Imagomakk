@@ -58,7 +58,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 </div>
 </div>
 <div class="panel-herr" hidden="" id="panel-herr"><div class="envoltura">
-<p class="nota" hidden="" id="nota">Zaznaczone: otrzymujesz wszystkie dodane pliki. Szary: nie można obsłużyć tych plików; po stuknięciu zobaczysz powód.</p>
+<p class="nota" hidden="" id="nota">Podświetlone: akceptują wszystkie pliki, które upuściłeś. Wyszarzone: nie mogą pracować z tymi plikami; kliknij je, aby zobaczyć dlaczego.</p>
 <p class="nota nota-usar" hidden="" id="nota-usar"></p>
 <div class="grilla" id="grilla">
 <div class="grupo"><h3>Ze sztuczną inteligencją</h3>
@@ -75,7 +75,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <a class="herr" data-slug="video-a-gif" href="/pl/wideo-na-gif/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="12" rx="1" width="12" x="3" y="6"></rect><path d="m15 10 6-3v10l-6-3"></path></svg><span>Wideo na GIF</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="gif-a-video" href="/pl/gif-na-wideo-mp4/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="14" rx="1" width="18" x="3" y="5"></rect><path d="M7 9v6M11 9v6M15 9v6"></path></svg><span>GIF na wideo (MP4)</span><span aria-hidden="true" class="punto"></span></a>
 </div>
-<div class="grupo"><h3>Rozmiar i waga pliku</h3>
+<div class="grupo"><h3>Wymiary i rozmiar pliku</h3>
 <a class="herr" data-slug="comprimir-imagen" href="/pl/kompresuj-obraz/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="1" width="16" x="4" y="4"></rect><path d="M12 4v6m-3-3 3 3 3-3M12 20v-6m-3 3 3-3 3 3"></path></svg><span>Kompresuj obraz</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="redimensionar-imagen" href="/pl/zmien-rozmiar-obrazu/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="11" rx="1" width="11" x="3" y="3"></rect><path d="M14 10h7v11H10v-7"></path><path d="M17 17l-6-6"></path></svg><span>Zmień rozmiar obrazu</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="recortar-imagen" href="/pl/przytnij-obraz/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M7 3v14h14"></path><path d="M3 7h14v14"></path></svg><span>Przytnij obraz</span><span aria-hidden="true" class="punto"></span></a>
@@ -113,7 +113,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <div id="lugar-zona-portada">
 <div class="zona" id="zona">
 <div class="vacia">
-<p class="zona-titulo">Przeciągnij swoje obrazy tutaj: JPG, PNG, WebP, HEIC, AVIF, SVG, RAW i inne</p>
+<p class="zona-titulo">Upuść tutaj swoje obrazy: JPG, PNG, WebP, HEIC, AVIF, SVG, RAW i inne</p>
 <button class="boton-elegir" data-elegir="" type="button">lub wybierz je z poziomu swojego komputera</button>
 </div>
 <div class="llena">
@@ -128,14 +128,14 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 </section>
 <aside aria-label="Reklama" class="anuncio anuncio-franja"><div>Stałe miejsce <b class="t728">728 × 90</b><b class="t468">468 × 60</b><small data-anuncio-carga=""></small></div></aside>
 </div></div>
-<div id="vista-herramienta"><div class="envoltura prerender"><h1>Utwórz GIF</h1><p class="bajada">Stwórz animowanego GIF-a ze swoimi obrazami lokalnie (bez przesyłania ich na serwer).</p><section><h2>Opcje</h2><p>Prędkość: wolna (1 s) · normalna (0,5 s na obraz) · szybka (0,2 s).</p><p>Rozmiar: mały (320 px) · średni (480 px) · duży (800 px).</p><p>Powtarzam: zawsze · tylko raz.</p></section><section><h2>Jak to zrobić</h2><ol><li>Przeciągnij swoje obrazy do górnego obszaru.</li><li>Sortuj je, przeciągając na liście.</li><li>Wybierz prędkość. Podgląd pokazuje animację.</li><li>Stuknij „Utwórz GIF.” Przejrzyj wynik i stuknij „Pobierz”.</li></ol></section><section><h2>Najczęstsze pytania</h2><details><summary>Dlaczego kolory wyglądają inaczej?</summary><p>GIF obsługuje maksymalnie 256 kolorów na obraz. Na zdjęciach z wieloma kolorami jest to trochę zauważalne; na rysunkach i zrzutach ekranu prawie nic.</p></details><details><summary>Czy moje pliki są gdzieś przesłane?</summary><p>Nie. Są one przetwarzane w Twojej przeglądarce i nie opuszczają Twojego komputera.</p></details><details><summary>Czy mój oryginalny plik się zmienia?</summary><p>Nie. Efektem jest zawsze nowa kopia, a oryginał zostaje na komputerze tak, jak był.</p></details><details><summary>Czy działa offline?</summary><p>Tak. Po załadowaniu strony działa nawet po utracie internetu. Aby otworzyć zdjęcia HEIC i RAW, najpierw pobierz potrzebne rzeczy, a następnie zapisz je w przeglądarce.</p></details></section></div></div>
+<div id="vista-herramienta"><div class="envoltura prerender"><h1>Utwórz GIF</h1><p class="bajada">Stwórz animowanego GIF-a ze swoimi obrazami lokalnie (bez przesyłania ich na serwer).</p><section><h2>Opcje</h2><p>Prędkość: wolna (1 s) · normalna (0,5 s na obraz) · szybka (0,2 s).</p><p>Rozmiar: mały (320 px) · średni (480 px) · duży (800 px).</p><p>Powtarzaj: zawsze · tylko raz.</p></section><section><h2>Jak to zrobić</h2><ol><li>Upuść swoje obrazy w obszarze powyżej.</li><li>Sortuj je, przeciągając na liście.</li><li>Wybierz prędkość. Podgląd pokazuje animację.</li><li>Kliknij „Utwórz GIF”. Przejrzyj wynik i kliknij „Pobierz”.</li></ol></section><section><h2>Najczęstsze pytania</h2><details><summary>Dlaczego kolory wyglądają inaczej?</summary><p>GIF obsługuje maksymalnie 256 kolorów na obraz. Na zdjęciach z wieloma kolorami trochę to widać; na rysunkach i zrzutach ekranu – prawie wcale.</p></details><details><summary>Czy moje pliki są gdzieś przesłane?</summary><p>Nie. Są one przetwarzane w Twojej przeglądarce i nie opuszczają Twojego komputera.</p></details><details><summary>Czy mój oryginalny plik się zmienia?</summary><p>Nie. Efektem jest zawsze nowa kopia, a oryginał zostaje na komputerze tak, jak był.</p></details><details><summary>Czy działa offline?</summary><p>Tak. Po załadowaniu strony działa nawet jeśli stracisz połączenie internetowe. Aby otworzyć zdjęcia HEIC i RAW, za pierwszym razem pobierane jest to, co potrzebne, i pozostaje zapisane w przeglądarce.</p></details></section></div></div>
 <div hidden="" id="vista-texto"></div>
 </main>
 <footer class="pie">
 <div class="envoltura columnas">
 <div><h4>Imagomakk</h4><a data-abrir-herr="" href="/pl/">Narzędzia</a><a href="/pl/najczestsze-pytania/">Najczęstsze pytania</a><a href="/pl/o-imagomakk/">O nas</a><a class="pie-sa" href="/pl/imagomakk-bez-reklam/">Bez reklam</a><a href="/pl/napisz-do-nas/">Kontakt: support@thormakk.dev</a></div>
 <div><h4>Informacje prawne</h4><a href="/pl/polityka-prywatnosci/">Polityka prywatności</a><a href="/pl/regulamin/">Regulamin</a><a href="/pl/otwarte-oprogramowanie/">Otwarte oprogramowanie (AGPL)</a><a href="/pl/otwarte-oprogramowanie/#licencia-comercial">Licencja komercyjna</a></div>
-<div><h4>Wesprzyj Imagomakk</h4><span>Imagomakk jest bezpłatny. Jeśli Ci pomógł i chcesz go wesprzeć, możesz przekazać darowiznę.</span><span class="donar"><a href="https://ko-fi.com/thormakk" rel="noopener" target="_blank">Kartą (Ko-fi)</a><a data-cripto="bc1qtjrfa2qupee3xncfqla4jj95jtydecwfm0nrt8" href="#">Bitcoin</a><a data-cripto="TRBEfk1zZRbWmrBLzixUrYy8QRZN3ka9mc" href="#">USDT (sieć TRON)</a><a data-cripto="DsVTnv6ynYFkE3skEUktvUoupTbg95a6pffXjayfvcxP" href="#">Solana</a></span><span>Gdy wybierasz kryptowalutę, adres jest kopiowany i przelewasz go z portfela. Imagomakk nie przetwarza płatności ani nie przegląda Twoich danych płatniczych.</span></div>
+<div><h4>Wesprzyj Imagomakk</h4><span>Imagomakk jest darmowy. Jeśli Ci pomógł i chcesz go wesprzeć, możesz przekazać darowiznę.</span><span class="donar"><a href="https://ko-fi.com/thormakk" rel="noopener" target="_blank">Kartą (Ko-fi)</a><a data-cripto="bc1qtjrfa2qupee3xncfqla4jj95jtydecwfm0nrt8" href="#">Bitcoin</a><a data-cripto="TRBEfk1zZRbWmrBLzixUrYy8QRZN3ka9mc" href="#">USDT (sieć TRON)</a><a data-cripto="DsVTnv6ynYFkE3skEUktvUoupTbg95a6pffXjayfvcxP" href="#">Solana</a></span><span>Gdy wybierzesz kryptowalutę, jej adres jest kopiowany i wysyłasz przelew z portfela. Imagomakk nie przetwarza płatności i nie widzi Twoich danych płatniczych.</span></div>
 </div>
 <div class="banda"><div class="envoltura">
 <a aria-label="Thormakk, thormakk.dev" href="https://thormakk.dev" rel="noopener" target="_blank"><img alt="" height="40" src="/img/thormakk.png" width="40"/><span class="nombre-thormakk">Thormakk</span></a>
