@@ -3089,6 +3089,34 @@
     resumenOpciones: function() {
       return resumenOpciones();
     },
+    tarjetaPaso: function(rotulo, botones) {
+      $$(".sec-tarjeta").forEach(function(t) {
+        t.remove();
+      });
+      var b = $("#procesar");
+      if (!b) return function() {};
+      var t = document.createElement("div");
+      t.className = "sec-tarjeta";
+      t.setAttribute("role", "group");
+      t.innerHTML = "<p>" + esc(rotulo) + "</p>" + botones.map(function(x, i) {
+        return '<button type="button" class="' + (i ? "quitar" : "boton-principal") + '" data-i="' + i + '">' + esc(x[0]) + "</button>";
+      }).join("");
+      b.hidden = true;
+      b.insertAdjacentElement("afterend", t);
+      var cerrar = function() {
+        t.remove();
+        var b2 = $("#procesar");
+        if (b2) b2.hidden = false;
+      };
+      t.addEventListener("click", function(e) {
+        var x = e.target.closest("[data-i]");
+        if (x) {
+          cerrar();
+          botones[+x.dataset.i][1]();
+        }
+      });
+      return cerrar;
+    },
     leerOpciones: function() {
       var o = {};
       $$(".h-opciones .desp").forEach(function(d) {

@@ -1099,3 +1099,15 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   .cabecera .nav-derecha{gap:2px}
 }
 @media (max-width:374px){.cabecera .nav-herr{white-space:nowrap;font-size:12.5px;gap:3px}}
+.sec-tarjeta{margin-top:8px;padding:16px;border:1px solid var(--acento);border-radius:8px;background:var(--hoja);display:flex;flex-direction:column;gap:10px;animation:aparecer .46s var(--resorte,ease)}
+.sec-tarjeta p{margin:0 0 2px;font-weight:600;color:var(--tx);font-size:15px}
+.sec-tarjeta .boton-principal{width:100%}
+.sec-tarjeta .quitar{align-self:center}
+@media (max-width:640px){.cabecera .nav-grupo{display:none}}
+@media (min-width:900px){
+  .cabecera{--sep:32px}
+  .cabecera > .envoltura > nav.nav{display:flex;grid-column:2;grid-row:1;gap:var(--sep)}
+  .cabecera > .envoltura > nav.nav > a.nav-inicio,.cabecera > .envoltura > nav.nav > .nav-grupo{margin:0}
+  .cabecera > .envoltura > nav.nav > .nav-grupo,.cabecera .par-centro{gap:var(--sep)}
+}
+@media (min-width:900px) and (max-width:1799px){.cabecera{--sep:20px}}

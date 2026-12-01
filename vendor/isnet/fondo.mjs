@@ -84,7 +84,7 @@ async function sesion(calidad, gpu, alAvance, que) {
     ort.env.wasm.wasmPaths = {
       mjs: new URL("ort-wasm-simd-threaded.asyncify.mjs", import.meta.url).href
     };
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    ort.env.wasm.numThreads = 1;
     ort.env.logLevel = "error";
     motorListo = true;
   }

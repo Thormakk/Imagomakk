@@ -271,7 +271,7 @@
         if (API && pasos.length) API.correrSecuencia(JSON.parse(JSON.stringify(pasos)), b.dataset.correr, cargada);
       } else if (b.dataset.config) {
         var i = +b.dataset.config, x = pasos[i], API2 = host();
-        if (API2) API2.opcionesDePaso(x.slug, x.opciones, IMT("Opciones del paso {0}: {1}.", [ i + 1, nombre(x.slug) ]), function(o, r) {
+        if (API2) API2.opcionesDePaso(x.slug, x.opciones, IMT("Opciones del paso {0} de la secuencia", [ i + 1 ]), function(o, r) {
           if (pasos[i] === x) {
             x.opciones = o;
             x.resumen = r || null;
@@ -527,27 +527,24 @@
       P.sumar(-1);
       P.esperarHerramienta(slug, 15e3).then(function() {
         if (opciones) IM.ponerOpciones(opciones);
-        var b = document.createElement("div");
-        b.className = "sec-banda esc-banda";
-        b.setAttribute("role", "status");
-        b.innerHTML = "<b>" + esc(rotulo) + '</b><button type="button" class="boton-borde" data-usar>Usar estas opciones</button><button type="button" class="quitar" data-volver>Cancelar</button>';
-        var v = document.getElementById("vista-herramienta"), c = v && v.querySelector(".h-cabeza");
-        if (c) c.insertAdjacentElement("afterend", b); else if (v) v.prepend(b);
-        var cerrar = function() {
-          b.remove();
+        var cerrar = IM.tarjetaPaso(rotulo, [ [ "Usar estas opciones", function() {
+          quitar();
+          listo(IM.leerOpciones(), IM.resumenOpciones());
+          irDentro("secuencias");
+        } ], [ "Cancelar", function() {
+          quitar();
+          irDentro("secuencias");
+        } ] ]);
+        var quitar = function() {
           document.removeEventListener("imagomakk-ruta", alSalir);
         };
         var alSalir = function() {
-          if (IM.ruta().slug !== slug) cerrar();
+          if (IM.ruta().slug !== slug) {
+            quitar();
+            cerrar();
+          }
         };
         document.addEventListener("imagomakk-ruta", alSalir);
-        b.addEventListener("click", function(e) {
-          var t = e.target.closest("button");
-          if (!t) return;
-          if (t.hasAttribute("data-usar")) listo(IM.leerOpciones(), IM.resumenOpciones());
-          cerrar();
-          irDentro("secuencias");
-        });
       });
     }
   };
