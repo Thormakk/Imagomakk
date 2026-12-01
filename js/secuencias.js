@@ -20,8 +20,10 @@
   function nombre(s) {
     return C.herramientas[s] ? IMTR(C.herramientas[s].nombre) : s;
   }
-  var INICIO = [ "video-a-gif" ];
-  var MEDIO = [ "convertir-imagen", "redimensionar-imagen", "tamano-para-instagram", "girar-y-voltear", "quitar-fondo", "agrandar-imagen", "colorear-fotos", "desenfocar-caras", "blanco-y-negro-y-filtros", "foto-antigua", "foto-a-dibujo", "bordes-y-esquinas-redondeadas", "marca-de-agua", "foto-carnet-y-pasaporte", "dividir-imagen", "ver-y-borrar-datos-de-la-foto", "comprimir-imagen" ];
+  var INICIO = [ "video-a-gif", "collage", "crear-gif" ];
+  var JUNTAN = [ "collage", "crear-gif" ];
+  var A_MANO = [ "recortar-imagen", "agregar-texto-y-dibujos", "borrar-objetos", "desenfocar", "crear-meme" ];
+  var MEDIO = [ "convertir-imagen", "redimensionar-imagen", "tamano-para-instagram", "girar-y-voltear", "quitar-fondo", "agrandar-imagen", "colorear-fotos", "desenfocar-caras", "blanco-y-negro-y-filtros", "foto-antigua", "foto-a-dibujo", "bordes-y-esquinas-redondeadas", "marca-de-agua", "foto-carnet-y-pasaporte", "dividir-imagen", "ver-y-borrar-datos-de-la-foto", "comprimir-imagen" ].concat(A_MANO);
   var FINAL = [ "imagen-a-pdf", "imagen-a-svg", "extraer-texto-de-imagen", "crear-favicon", "gif-a-video" ];
   var ORDEN = [ [ "redimensionar-imagen", "marca-de-agua" ], [ "quitar-fondo", "bordes-y-esquinas-redondeadas" ], [ "agrandar-imagen", "marca-de-agua" ] ];
   var LISTAS = [ [ "Fotos para la web", [ {
@@ -59,6 +61,13 @@
     "bordes-y-esquinas-redondeadas": [ [ "Borde", "Sin borde" ], [ "Color del borde", "Blanco" ], [ "Esquinas", "Redondeadas" ], [ "Sombra", "Sin sombra" ], [ "Fuera de la imagen", "Transparente" ] ],
     "marca-de-agua": [ [ "Qué poner", "Un texto" ], [ "Dónde", "En una esquina" ], [ "Esquina", "Abajo a la derecha" ], [ "Tamaño", "Mediano" ], [ "Color", "Blanco" ], [ "Transparencia", "50 %" ], [ "Formato", "Igual que el original" ] ],
     "crear-favicon": [ [ "Forma", "Como es" ], [ "Fondo", "Transparente" ], [ "Margen", "Sin margen" ] ],
+    collage: [ [ "Diseño", "Cuadrícula" ], [ "Proporción", "Cuadrada (1:1)" ], [ "Separación", "Fina" ], [ "Fondo", "Blanco" ], [ "Formato", "JPG" ] ],
+    "crear-gif": [ [ "Velocidad", "Normal (0,5 s por imagen)" ], [ "Tamaño", "Mediano (480 px)" ], [ "Repetir", "Siempre" ] ],
+    "recortar-imagen": [ [ "Forma", "Libre" ], [ "Formato", "Igual que el original" ] ],
+    "agregar-texto-y-dibujos": [ [ "Color", "Blanco" ], [ "Grosor", "Mediano" ], [ "Letra", "Moderna" ], [ "Tamaño de letra", "8 %" ], [ "Contorno de la letra", "Sin contorno" ], [ "Relleno de rectángulos y círculos", "Sin relleno" ], [ "Formato", "Igual que el original" ] ],
+    "borrar-objetos": [ [ "Tamaño del pincel", "Mediano" ], [ "Formato", "Igual que el original" ] ],
+    desenfocar: [ [ "Qué desenfocar", "Las caras" ], [ "Efecto", "Desenfocar" ], [ "Intensidad", "Media" ], [ "Formato", "Igual que el original" ] ],
+    "crear-meme": [ [ "Letra", "La clásica de los memes (blanca con contorno negro)" ], [ "Tamaño de letra", "Automático (se ajusta al ancho)" ], [ "Mayúsculas", "Todo en mayúsculas" ], [ "Formato", "Igual que el original" ] ],
     "foto-carnet-y-pasaporte": [ [ "País y documento", "Estados Unidos: pasaporte y visa (51 × 51 mm)" ], [ "Fondo", "Blanco" ], [ "Para imprimir", "Solo la foto" ] ]
   };
   var SUMAR = {
@@ -166,6 +175,9 @@
     });
     var gs = guardadas();
     var n = window.IM && IM.archivos ? IM.archivos().length : 0;
+    var deAUno = !pasos.some(function(x) {
+      return A_MANO.indexOf(x.slug) >= 0 || JUNTAN.indexOf(x.slug) >= 0;
+    });
     p.innerHTML = (/sin-intro/.test(p.className) ? "" : '<p class="sec-intro">Hacé varias cosas con tus imágenes de una sola vez, de manera local (sin subirlas a ningún servidor).</p>') + '<p class="sec-listas"><span>Secuencias listas:</span> ' + LISTAS.map(function(l, i) {
       return '<button type="button" class="boton-borde" data-lista="' + i + '">' + esc(l[0]) + "</button>";
     }).join(" ") + "</p>" + '<div class="sec-fila" aria-label="Pasos de la secuencia">' + (pasos.length ? pasos.map(function(x, i) {
@@ -177,7 +189,7 @@
         var m = motivo(lista, s, lista.length);
         return '<span class="sec-herr' + (m ? " gris" : "") + '" draggable="true" data-slug="' + s + '"' + (m ? ' data-motivo="' + esc(m) + '"' : "") + ">" + esc(nombre(s)) + '<button type="button" data-agregar="' + s + '" aria-label="Agregar a la secuencia" title="Agregar a la secuencia">+</button></span>';
       }).join("") + "</div>";
-    }).join("") + "</div>" + '<div class="sec-acciones"><span class="sec-procesar"><span>Procesar</span>' + '<button type="button" class="boton-principal" data-correr="lista"' + (pasos.length && n ? "" : " disabled") + ">" + (n === 1 ? IMT("El archivo cargado") : IMT("Los {0} archivos cargados", [ n ])) + "</button>" + (APP ? '<button type="button" class="boton-borde" data-correr="archivos">Elegir archivos</button>' : "") + (APP ? '<button type="button" class="boton-borde" data-correr="carpeta"' + (pasos.length ? "" : " disabled") + ">Una carpeta entera</button>" : "") + "</span>" + '<label class="sec-guardar">Guardar la secuencia <input type="text" placeholder="Nombre" data-nombre><button type="button" class="boton-borde" data-guardar' + (pasos.length ? "" : " disabled") + ">Guardar</button></label></div>" + (gs.length ? '<div class="sec-guardadas"><p>Secuencias guardadas:</p>' + gs.map(function(g, i) {
+    }).join("") + "</div>" + '<div class="sec-acciones"><span class="sec-procesar"><span>Procesar</span>' + '<button type="button" class="boton-principal" data-correr="lista"' + (pasos.length && n ? "" : " disabled") + ">" + (n === 1 ? IMT("El archivo cargado") : IMT("Los {0} archivos cargados", [ n ])) + "</button>" + (APP ? '<button type="button" class="boton-borde" data-correr="archivos"' + (deAUno ? "" : " disabled") + ">Elegir archivos</button>" : "") + (APP ? '<button type="button" class="boton-borde" data-correr="carpeta"' + (pasos.length && deAUno ? "" : " disabled") + ">Una carpeta entera</button>" : "") + "</span>" + '<label class="sec-guardar">Guardar la secuencia <input type="text" placeholder="Nombre" data-nombre><button type="button" class="boton-borde" data-guardar' + (pasos.length ? "" : " disabled") + ">Guardar</button></label></div>" + (gs.length ? '<div class="sec-guardadas"><p>Secuencias guardadas:</p>' + gs.map(function(g, i) {
       return "<p><b>" + esc(g.nombre) + "</b> <small>(" + g.pasos.map(function(x) {
         return esc(nombre(x.slug));
       }).join(" → ") + ')</small> <button type="button" data-usar="' + i + '">usar</button> · <button type="button" data-cambiar="' + i + '">cambiar</button> · <button type="button" data-borrar="' + i + '">borrar</button></p>';
@@ -186,6 +198,13 @@
       var b = $("[data-correr='lista']", p);
       if (b) b.hidden = true;
       if (!APP) $(".sec-procesar", p).hidden = true;
+    }
+    {
+      var acc = $(".sec-acciones", p);
+      if (acc && !$("#resultados", p)) {
+        acc.insertAdjacentHTML("afterend", '<div id="resultados"></div>');
+        if (IM.repintarResultados) IM.repintarResultados();
+      }
     }
   }
   function partes(t) {
@@ -267,10 +286,14 @@
           avisar(IMT("Antes de procesar, tocá el paso {0}, {1}, y elegí sus opciones.", [ falta + 1, nombre(pasos[falta].slug) ]));
           return;
         }
-        var API = host();
+        var API = b.dataset.correr === "lista" ? WEB : host();
         if (API && pasos.length) API.correrSecuencia(JSON.parse(JSON.stringify(pasos)), b.dataset.correr, cargada);
       } else if (b.dataset.config) {
-        var i = +b.dataset.config, x = pasos[i], API2 = host();
+        if (!(window.IM && IM.archivos && IM.archivos().length)) {
+          avisar("Soltá un archivo arriba para ver las opciones sobre él.");
+          return;
+        }
+        var i = +b.dataset.config, x = pasos[i], API2 = WEB;
         if (API2) API2.opcionesDePaso(x.slug, x.opciones, IMT("Opciones del paso {0} de la secuencia", [ i + 1 ]), function(o, r) {
           if (pasos[i] === x) {
             x.opciones = o;
@@ -386,8 +409,8 @@
   function host() {
     return APP ? window.IMAGOMAKK_ESCRITORIO_API : WEB;
   }
-  function irDentro(slug) {
-    window.IMAGOMAKK_IR_DENTRO(slug);
+  function ventana(slug, modo) {
+    window.IMAGOMAKK_VENTANA(slug, modo);
   }
   var WEB = {
     correrSecuencia: function(lista) {
@@ -395,7 +418,7 @@
         return a.original || a.file || a;
       });
       if (!originales.length) return;
-      var actuales = originales.slice(), cancel = false, ultimo = lista[lista.length - 1].slug, fuera = [];
+      var actuales = originales.slice(), cancel = false, fuera = [], esperando = null;
       var capa = function() {
         var c = document.createElement("div");
         c.className = "procesando sec-trabajo";
@@ -417,6 +440,10 @@
           texto: function(t) {
             $(".proc-texto", c).textContent = t;
           },
+          ver: function(si) {
+            c.classList.toggle("visible", si);
+            c.style.pointerEvents = si ? "" : "none";
+          },
           cerrar: function() {
             c.classList.remove("visible");
             setTimeout(function() {
@@ -427,9 +454,25 @@
       }();
       P.reiniciar();
       P.sumar(1);
+      IM.congelarLista(true);
       var fin = function() {
         P.sumar(-1);
         capa.cerrar();
+        ventana(null);
+        IM.congelarLista(false);
+      };
+      var motivoDe = function(e, pantalla) {
+        var m = String(e && e.texto || pantalla || "").replace(/^[^:]*\.[a-z0-9]{2,5}: /i, "").trim();
+        if (!m || /^(no se pudo (procesar|abrir))$/i.test(m)) m = /abrir/.test(m) ? "No se pudo abrir." : "No se pudo procesar.";
+        if (!/[.。।]$/.test(m)) m += ".";
+        return m;
+      };
+      var aArchivos = function(res) {
+        return res.map(function(r) {
+          return new File([ r.blob ], IM.nombreSalida ? IM.nombreSalida(r.nombre) : r.nombre, {
+            type: r.blob.type
+          });
+        });
       };
       lista.reduce(function(cad, x, k) {
         return cad.then(function() {
@@ -437,8 +480,55 @@
             cancelado: true,
             k: k
           };
-          irDentro(x.slug);
+          var juntos = JUNTAN.indexOf(x.slug) >= 0, mano = A_MANO.indexOf(x.slug) >= 0;
+          ventana(x.slug, mano ? "mano" : "proceso");
           return P.esperarHerramienta(x.slug, 15e3).then(function() {
+            var paso = IMT("Paso {0} de {1}: {2}.", [ k + 1, lista.length, P.titulo(x.slug) ]);
+            if (juntos || mano) {
+              var listo = Promise.resolve();
+              if (mano) {
+                IM.archivosNuevos(actuales);
+                listo = new Promise(function(ok, mal) {
+                  setTimeout(function() {
+                    if (x.opciones) IM.ponerOpciones(x.opciones);
+                    capa.ver(false);
+                    esperando = mal;
+                    IM.tarjetaPaso([ paso, "Hacé tu parte y tocá «Seguir»." ], [ [ "Seguir", function() {
+                      esperando = null;
+                      capa.ver(true);
+                      ventana(x.slug, "proceso");
+                      ok();
+                    } ], [ "Cancelar", function() {
+                      esperando = null;
+                      cancel = true;
+                      capa.ver(true);
+                      mal({
+                        cancelado: true,
+                        k: k
+                      });
+                    } ] ], true);
+                  }, 400);
+                });
+              }
+              return listo.then(function() {
+                capa.texto(IMT("{0}. Paso {1} de {2}: {3}.", [ actuales.length === 1 ? actuales[0].name : IMT("Los {0} archivos cargados", [ actuales.length ]), k + 1, lista.length, P.titulo(x.slug) ]));
+                var pantalla = "";
+                return P.variosPorLaHerramienta(actuales, mano ? null : x.opciones, mano).then(function(res) {
+                  if (res.length) {
+                    actuales = aArchivos(res);
+                    return;
+                  }
+                  return new Promise(function(ok) {
+                    setTimeout(ok, 300);
+                  }).then(function() {
+                    pantalla = P.errorEnPantalla();
+                    throw {
+                      texto: pantalla
+                    };
+                  });
+                });
+              });
+            }
             var salen = [], total = actuales.length, primero = null;
             return actuales.reduce(function(q, f, j) {
               return q.then(function() {
@@ -449,11 +539,7 @@
                 capa.texto(total > 1 ? IMT("Archivo {0} de {1}: {2}. Paso {3} de {4}: {5}.", [ j + 1, total, f.name, k + 1, lista.length, P.titulo(x.slug) ]) : IMT("{0}. Paso {1} de {2}: {3}.", [ f.name, k + 1, lista.length, P.titulo(x.slug) ]));
                 var pantalla = "";
                 return P.unoPorLaHerramienta(f, x.opciones).then(function(res) {
-                  res.forEach(function(r) {
-                    salen.push(new File([ r.blob ], IM.nombreSalida ? IM.nombreSalida(r.nombre) : r.nombre, {
-                      type: r.blob.type
-                    }));
-                  });
+                  salen.push.apply(salen, aArchivos(res));
                   if (res.length) return;
                   return new Promise(function(ok) {
                     setTimeout(ok, 300);
@@ -468,9 +554,7 @@
                     cancelado: true,
                     k: k
                   };
-                  var m = String(e && e.texto || pantalla || "").replace(/^[^:]*\.[a-z0-9]{2,5}: /i, "").trim();
-                  if (!m || /^(no se pudo (procesar|abrir))$/i.test(m)) m = /abrir/.test(m) ? "No se pudo abrir." : "No se pudo procesar.";
-                  if (!/[.。।]$/.test(m)) m += ".";
+                  var m = motivoDe(e, pantalla);
                   fuera.push([ IMT("{0} quedó afuera en el paso {1}, {2}.", [ f.name, k + 1, P.titulo(x.slug) ]), m ]);
                   if (!primero) primero = m;
                 });
@@ -496,26 +580,27 @@
         });
       }, Promise.resolve()).then(function() {
         fin();
-        if (IM.ruta().slug !== ultimo) irDentro(ultimo);
         IM.archivosNuevos(originales);
+        if (fuera.length) avisar([].concat.apply([], fuera), true); else {
+          avisoTxt = "";
+          pintar();
+        }
         IM.entregarResultados(actuales.map(function(f) {
           return {
             nombre: f.name,
             blob: f
           };
         }), (cargada ? cargada.replace(/[\\/:*?"<>|]+/g, "") : "secuencia") + ".zip");
-        if (fuera.length) {
-          IM.aviso("·");
-          var av = document.getElementById("aviso-herr");
-          if (av) av.innerHTML = partes([].concat.apply([], fuera));
-        }
-        var r = document.getElementById("resultados");
-        if (r && r.scrollIntoView) r.scrollIntoView({
-          block: "center"
-        });
+        setTimeout(function() {
+          var r = caja && $("#resultados", caja);
+          if (r && r.scrollIntoView) r.scrollIntoView({
+            block: "center",
+            behavior: "smooth"
+          });
+        }, 500);
       }, function(e) {
+        if (esperando) esperando = null;
         fin();
-        irDentro("secuencias");
         IM.archivosNuevos(originales);
         avisar(e && e.cancelado ? IMT("Cancelado. Tus archivos siguen cargados.") : e && e.k != null ? [ IMT("La secuencia se detuvo en el paso {0}, {1}.", [ e.k + 1, nombre(lista[e.k].slug) ]), e.motivo ] : IMT("No se pudo terminar. Tus archivos siguen cargados."), true);
       });
@@ -523,28 +608,27 @@
     opcionesDePaso: function(slug, opciones, rotulo, listo) {
       var P = window.IMPasos;
       P.sumar(1);
-      irDentro(slug);
+      ventana(slug, "opciones");
       P.sumar(-1);
       P.esperarHerramienta(slug, 15e3).then(function() {
         if (opciones) IM.ponerOpciones(opciones);
-        var cerrar = IM.tarjetaPaso(rotulo, [ [ "Usar estas opciones", function() {
-          quitar();
-          listo(IM.leerOpciones(), IM.resumenOpciones());
-          irDentro("secuencias");
-        } ], [ "Cancelar", function() {
-          quitar();
-          irDentro("secuencias");
-        } ] ]);
-        var quitar = function() {
-          document.removeEventListener("imagomakk-ruta", alSalir);
+        var cerrar = function() {
+          document.removeEventListener("keydown", tecla);
+          ventana(null);
         };
-        var alSalir = function() {
-          if (IM.ruta().slug !== slug) {
-            quitar();
+        var tecla = function(e) {
+          if (e.key === "Escape" && !document.querySelector(".desp-lista:not([hidden])")) {
+            e.preventDefault();
+            quitarTarjeta();
             cerrar();
           }
         };
-        document.addEventListener("imagomakk-ruta", alSalir);
+        var quitarTarjeta = IM.tarjetaPaso(rotulo, [ [ "Hecho", function() {
+          listo(IM.leerOpciones(), IM.resumenOpciones());
+          cerrar();
+          pintar();
+        } ], [ "Cancelar", cerrar ] ]);
+        document.addEventListener("keydown", tecla);
       });
     }
   };

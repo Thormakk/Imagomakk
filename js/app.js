@@ -364,7 +364,13 @@
       elegirArchivo(+li.dataset.id);
     }
   });
+  var congelada = false;
   function pintar() {
+    if (congelada) {
+      actualizarEstado();
+      if (!sinAvisar) avisarArchivos();
+      return;
+    }
     var previo = lista.scrollTop;
     if (!archivos.some(function(a) {
       return a.id === elegidoId;
@@ -1013,6 +1019,11 @@
   });
   function actualizarEstado() {
     var n = archivos.length;
+    if (ruta.tipo === "herramienta" && enVentana) {
+      ponerBoton();
+      avisoPeso();
+      return;
+    }
     if (ruta.tipo === "herramienta") {
       var m = motivo(ruta.slug);
       estado.innerHTML = m ? esc(m) : "";
@@ -1037,6 +1048,7 @@
   var cargasAnuncio = 1;
   var textoZonaPortada = [ $("#zona .zona-titulo").textContent, $("#zona .boton-elegir").textContent ];
   var destino = null, sinRenovar = false;
+  var enVentana = null;
   function leerRuta() {
     var h = destino !== null ? destino : VISTA ? (location.hash || "").replace(/^#\/?/, "") : IM_RUTA().replace(/^\/+|\/+$/g, "");
     if (!h) return {
@@ -1058,7 +1070,7 @@
     var anterior = ruta;
     ruta = leerRuta();
     Object.keys(vistas).forEach(function(k) {
-      vistas[k].hidden = k !== ruta.tipo;
+      vistas[k].hidden = k !== ruta.tipo && !(enVentana && k === "texto");
     });
     if (ruta.tipo !== "herramienta" && herrActual) {
       if (herrActual.desmontar) herrActual.desmontar();
@@ -1074,7 +1086,7 @@
       document.title = "Imagomakk — Tus imágenes, resueltas en tu propio equipo";
     } else if (ruta.tipo === "herramienta") {
       pintarHerramienta(C.herramientas[ruta.slug]);
-      document.title = C.herramientas[ruta.slug].titulo + " — Imagomakk";
+      if (!enVentana) document.title = C.herramientas[ruta.slug].titulo + " — Imagomakk";
     } else {
       pintarTexto(ruta.slug);
     }
@@ -1084,7 +1096,7 @@
     marcarGrilla();
     ubicarAnuncio();
     var anclaDestino = !VISTA && location.hash && !/^#\//.test(location.hash) && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (anclaDestino) anclaDestino.scrollIntoView(); else window.scrollTo(0, 0);
+    if (anclaDestino) anclaDestino.scrollIntoView(); else if (!enVentana) window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent("imagomakk-ruta"));
   }
   var angosta = window.matchMedia("(max-width:779px)");
@@ -1140,6 +1152,68 @@
     if (!a || e.defaultPrevented || a.target || /^\/\//.test(a.getAttribute("href")) || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return null;
     return a;
   }
+  window.IMAGOMAKK_VENTANA = function(slug, modo) {
+    var b = document.body;
+    if (slug) {
+      var nueva = !enVentana;
+      enVentana = modo || "opciones";
+      b.classList.add("sec-ventana");
+      b.classList.toggle("sec-ventana-oculta", enVentana === "proceso");
+      if (nueva) {
+        b.classList.remove("sec-ventana-sale");
+        vistas.herramienta.scrollTop = 0;
+      }
+      if (ruta.tipo === "herramienta" && ruta.slug === slug) return;
+      destino = slug;
+      sinRenovar = true;
+      try {
+        mostrar();
+      } finally {
+        sinRenovar = false;
+      }
+      vistas.herramienta.scrollTop = 0;
+      return;
+    }
+    if (!enVentana) return;
+    var cerrar = function() {
+      if (herrActual && herrActual.desmontar) herrActual.desmontar();
+      herrActual = null;
+      oyentesArchivos = [];
+      oyentesOpcion = [];
+      captura = null;
+      enVentana = null;
+      destino = null;
+      vistas.herramienta.hidden = true;
+      vistas.herramienta.innerHTML = "";
+      b.classList.remove("sec-ventana", "sec-ventana-oculta", "sec-ventana-sale");
+      if (VISTA) {
+        sinRenovar = true;
+        cerrandoVentana = true;
+        try {
+          mostrar();
+        } finally {
+          sinRenovar = false;
+          cerrandoVentana = false;
+        }
+        return;
+      }
+      ruta = leerRuta();
+      vistas.texto.hidden = false;
+      actualizarEstado();
+      marcarGrilla();
+      document.dispatchEvent(new CustomEvent("imagomakk-ruta"));
+    };
+    if (enVentana === "proceso" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cerrar();
+      return;
+    }
+    b.classList.add("sec-ventana-sale");
+    setTimeout(cerrar, 460);
+  };
+  var cerrandoVentana = false;
+  window.IMAGOMAKK_EN_VENTANA = function() {
+    return enVentana || (cerrandoVentana ? "cerrando" : null);
+  };
   window.IMAGOMAKK_IR_DENTRO = function(slug) {
     if (VISTA) {
       window.IMAGOMAKK_IR(slug);
@@ -1848,11 +1922,15 @@
     v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + '<div class="escena"><div class="trabajo-img" id="trabajo"></div>' + '<div class="galeria" id="galeria" hidden></div></div>' + '<div id="resultados"></div>' + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside>' + otras.map(function(s) {
       return '<section class="h-sec"><h2>' + esc(s.t) + "</h2>" + lista_(s.l) + "</section>";
     }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Imagomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + '<div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div>' + "</aside></div>";
-    $("#lugar-zona-herr").appendChild(zona);
-    $("#lugar-zona-herr").appendChild(estado);
+    if (!enVentana) {
+      $("#lugar-zona-herr").appendChild(zona);
+      $("#lugar-zona-herr").appendChild(estado);
+    }
     ubicarOpciones();
-    $("#zona .zona-titulo").textContent = h.zona[0];
-    $("#zona .boton-elegir").textContent = h.zona[1];
+    if (!enVentana) {
+      $("#zona .zona-titulo").textContent = h.zona[0];
+      $("#zona .boton-elegir").textContent = h.zona[1];
+    }
     $$("[data-anuncio-carga]").forEach(function(e) {
       e.textContent = "Carga " + cargasAnuncio;
     });
@@ -2804,8 +2882,12 @@
       });
     }, 0);
   }
+  function cajaResultados() {
+    var s = !enVentana && $(".secuencias #resultados");
+    return s && s.offsetParent !== null ? s : $("#resultados");
+  }
   function pintarResultados() {
-    var r = $("#resultados");
+    var r = cajaResultados();
     if (!r) return;
     var habia = !!$(".res-caja", r);
     if (!resultados.length) {
@@ -3089,7 +3171,13 @@
     resumenOpciones: function() {
       return resumenOpciones();
     },
-    tarjetaPaso: function(rotulo, botones) {
+    congelarLista: function(si) {
+      congelada = !!si;
+    },
+    repintarResultados: function() {
+      pintarResultados();
+    },
+    tarjetaPaso: function(rotulo, botones, espejo) {
       $$(".sec-tarjeta").forEach(function(t) {
         t.remove();
       });
@@ -3098,19 +3186,25 @@
       var t = document.createElement("div");
       t.className = "sec-tarjeta";
       t.setAttribute("role", "group");
-      t.innerHTML = "<p>" + esc(rotulo) + "</p>" + botones.map(function(x, i) {
-        return '<button type="button" class="' + (i ? "quitar" : "boton-principal") + '" data-i="' + i + '">' + esc(x[0]) + "</button>";
-      }).join("");
+      var r = Array.isArray(rotulo) ? rotulo : [ rotulo ];
+      t.innerHTML = "<p>" + esc(r[0]) + "</p>" + (r[1] ? '<p class="sec-tarjeta-sub">' + esc(r[1]) + "</p>" : "") + '<div class="sec-tarjeta-botones">' + botones.map(function(x, i) {
+        return '<button type="button" class="' + (i ? "boton-borde" : "boton-principal") + '" data-i="' + i + '">' + esc(x[0]) + "</button>";
+      }).join("") + "</div>";
       b.hidden = true;
       b.insertAdjacentElement("afterend", t);
+      var reloj = espejo ? setInterval(function() {
+        var p = $("#procesar"), b1 = $(".sec-tarjeta-botones button", t);
+        if (p && b1) b1.disabled = p.disabled;
+      }, 250) : null;
       var cerrar = function() {
+        clearInterval(reloj);
         t.remove();
         var b2 = $("#procesar");
         if (b2) b2.hidden = false;
       };
       t.addEventListener("click", function(e) {
         var x = e.target.closest("[data-i]");
-        if (x) {
+        if (x && !x.disabled) {
           cerrar();
           botones[+x.dataset.i][1]();
         }

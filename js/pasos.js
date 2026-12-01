@@ -30,11 +30,12 @@
     } catch (e) {}
   }
   function esperarListo(ms) {
-    var t0 = Date.now(), listo = 0;
+    var t0 = Date.now(), listo = 0, quieto = 0;
     return new Promise(function(ok) {
       (function mirar() {
         if (IM.botonListo() && !IM.enCurso()) listo++; else listo = 0;
-        if (listo >= 3 || Date.now() - t0 > ms) {
+        if (!IM.botonListo() && !IM.enCurso()) quieto++; else quieto = 0;
+        if (listo >= 3 || quieto >= 40 || Date.now() - t0 > ms) {
           ok(IM.botonListo());
           return;
         }
@@ -98,10 +99,14 @@
     return unoPorLaHerramienta2(file, opciones);
   }
   function unoPorLaHerramienta2(file, opciones) {
-    IM.archivosNuevos([ file ]);
-    var slug = IM.ruta().slug, igual = SIN_CAMBIOS.indexOf(slug) >= 0;
+    return variosPorLaHerramienta([ file ], opciones, false);
+  }
+  function variosPorLaHerramienta(files, opciones, yaCargados) {
+    var file = files[0];
+    if (!yaCargados) IM.archivosNuevos(files);
+    var slug = IM.ruta().slug, igual = files.length === 1 && SIN_CAMBIOS.indexOf(slug) >= 0;
     return new Promise(function(ok) {
-      setTimeout(ok, 400);
+      setTimeout(ok, yaCargados ? 0 : 400);
     }).then(function() {
       var oa = ajustarOpciones(slug, opciones);
       if (oa) IM.ponerOpciones(oa);
@@ -213,6 +218,7 @@
     esperarHerramienta: esperarHerramienta,
     ajustarOpciones: ajustarOpciones,
     unoPorLaHerramienta: unoPorLaHerramienta,
+    variosPorLaHerramienta: variosPorLaHerramienta,
     porPasos: porPasos,
     errorEnPantalla: errorEnPantalla,
     cortar: cortar,
