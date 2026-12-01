@@ -30,18 +30,22 @@
   };
   window.IM_URL_DE = urlDe;
   var D = window.IM_DIC || {}, MOLDES = [];
-  Object.keys(D).forEach(function(k) {
-    if (k.indexOf("{0}") < 0) return;
-    var partes = k.split(/\{(\d)\}/), re = "^";
-    for (var i = 0; i < partes.length; i++) re += i % 2 ? "([\\d.,]+|\\S+?\\.[A-Za-z0-9]{2,5})" : partes[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    MOLDES.push({
-      re: new RegExp(re + "$"),
-      orden: k.match(/\{\d\}/g).map(function(x) {
-        return +x[1];
-      }),
-      t: D[k]
+  function armarMoldes() {
+    MOLDES = [];
+    Object.keys(D).forEach(function(k) {
+      if (k.indexOf("{0}") < 0) return;
+      var partes = k.split(/\{(\d)\}/), re = "^";
+      for (var i = 0; i < partes.length; i++) re += i % 2 ? "([\\d.,]+|\\S+?\\.[A-Za-z0-9]{2,5})" : partes[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      MOLDES.push({
+        re: new RegExp(re + "$"),
+        orden: k.match(/\{\d\}/g).map(function(x) {
+          return +x[1];
+        }),
+        t: D[k]
+      });
     });
-  });
+  }
+  armarMoldes();
   function TR(s) {
     if (L === "es" || !s) return s;
     if (Object.prototype.hasOwnProperty.call(D, s)) return D[s];
@@ -99,6 +103,7 @@
       return;
     }
     var nuevo = raw.replace(s, t);
+    n.__orig = raw;
     n.__tr = nuevo;
     n.nodeValue = nuevo;
     p.__trVisto = p.textContent;
@@ -113,6 +118,7 @@
       if (L !== "es" && el["__a" + i] !== v) {
         var t = TR(v);
         if (t !== v) {
+          el["__o" + i] = v;
           el["__a" + i] = t;
           el.setAttribute(ATR[i], t);
         }
@@ -210,7 +216,41 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", selector); else selector();
   window.IM_TRADUCIR = recorrer;
-  if (L === "es" && !GRABAR && !Object.keys(RUTAS).length) return;
+  window.IM_CAMBIAR = function(l, dic) {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), x;
+    while (x = w.nextNode()) {
+      if (x.nodeType === 3) {
+        if (x.__tr != null && x.__tr === x.nodeValue && x.__orig != null) {
+          x.nodeValue = x.__orig;
+          x.__restaurado = true;
+        }
+        x.__tr = null;
+        x.__orig = null;
+        continue;
+      }
+      for (var i = 0; i < ATR.length; i++) {
+        if (x["__o" + i] != null && x.getAttribute(ATR[i]) === x["__a" + i]) x.setAttribute(ATR[i], x["__o" + i]);
+        x["__o" + i] = x["__a" + i] = null;
+      }
+    }
+    var old = L;
+    L = l;
+    D = dic || {};
+    armarMoldes();
+    window.IM_LANG = l;
+    window.IM_DIC = D;
+    document.documentElement.lang = l;
+    try {
+      window.dispatchEvent(new CustomEvent("im-idioma", {
+        detail: {
+          antes: old,
+          ahora: l
+        }
+      }));
+    } catch (e) {}
+    recorrer(document.body);
+  };
+  if (L === "es" && !GRABAR && !Object.keys(RUTAS).length && !window.IMAGOMAKK_ESCRITORIO) return;
   var obs = new MutationObserver(function(lista) {
     lista.forEach(function(mu) {
       if (mu.type === "characterData") traducirTexto(mu.target); else if (mu.type === "attributes") traducirEl(mu.target); else mu.addedNodes.forEach(recorrer);
