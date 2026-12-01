@@ -35,28 +35,49 @@
     Object.keys(D).forEach(function(k) {
       if (k.indexOf("{0}") < 0) return;
       var partes = k.split(/\{(\d)\}/), re = "^";
-      for (var i = 0; i < partes.length; i++) re += i % 2 ? "([\\d.,]+|\\S+?\\.[A-Za-z0-9]{2,5})" : partes[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      for (var i = 0; i < partes.length; i++) re += i % 2 ? "(.*?)" : partes[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       MOLDES.push({
         re: new RegExp(re + "$"),
         orden: k.match(/\{\d\}/g).map(function(x) {
           return +x[1];
         }),
-        t: D[k]
+        t: D[k],
+        largo: k.replace(/\{\d\}/g, "").length
       });
+    });
+    MOLDES.sort(function(a, b) {
+      return b.largo - a.largo;
     });
   }
   armarMoldes();
-  function TR(s) {
+  var NO_TEXTO = /^[\d\s.,:%()×\/·+-]*[A-Za-z]{0,3}[\d\s.,:%()×\/·+-]*$/;
+  function TR(s, sinPartir) {
     if (L === "es" || !s) return s;
     if (Object.prototype.hasOwnProperty.call(D, s)) return D[s];
     for (var i = 0; i < MOLDES.length; i++) {
       var r = s.match(MOLDES[i].re);
       if (!r) continue;
-      var t = MOLDES[i].t;
+      var t = MOLDES[i].t, sirve = true;
       MOLDES[i].orden.forEach(function(n, j) {
-        t = t.split("{" + n + "}").join(r[j + 1]);
+        var v = r[j + 1], tv = v;
+        if (/[A-Za-zÁÉÍÓÚáéíóúñ]{2}/.test(v) && !/\.[A-Za-z0-9]{2,5}$/.test(v) && !NO_TEXTO.test(v)) {
+          tv = v === s ? v : TR(v, true);
+          if (tv === v) sirve = false;
+        }
+        t = t.split("{" + n + "}").join(tv);
       });
-      return t;
+      if (sirve) return t;
+    }
+    if (!sinPartir) {
+      var ps = s.split(/(?<=[.…!?]) +(?=\S)/);
+      if (ps.length > 1) {
+        var ts = ps.map(function(x) {
+          return TR(x, true);
+        });
+        if (ts.every(function(x, k) {
+          return x !== ps[k] || !/[A-Za-zÁÉÍÓÚáéíóúñ]{2}/.test(x) || /\.[A-Za-z0-9]{2,5}$/.test(x);
+        })) return ts.join(L === "ja" || L === "zh" ? "" : " ");
+      }
     }
     return s;
   }
@@ -90,7 +111,7 @@
   }
   function traducirTexto(n) {
     var p = n.parentNode;
-    if (!p || NO[p.nodeName] || p.closest && p.closest("[data-no-traducir], svg, textarea, .texto-caja")) return;
+    if (!p || NO[p.nodeName] || p.closest && (p.closest("[data-no-traducir], svg, textarea") || p.closest(".texto-caja") && !p.closest("button"))) return;
     var raw = n.nodeValue, s = raw.trim();
     if (!s) return;
     anotar(s);

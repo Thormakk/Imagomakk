@@ -412,6 +412,7 @@
     marcarGrilla();
     ubicarAnuncio();
     if (!sinAvisar) avisarArchivos();
+    document.dispatchEvent(new CustomEvent("imagomakk-archivos"));
   }
   var sinAvisar = false;
   var arrastrandoId = null;
@@ -676,7 +677,7 @@
   var usando = null, pendientesUsar = [];
   (function() {
     var ruta_ = IM_RUTA(), el = null;
-    if (ruta_ === "/" || ruta_ === "/index.html") el = $(".cabecera .nav-inicio"); else if (/^\/preguntas-frecuentes\//.test(ruta_)) el = $(".cabecera .nav-faq"); else if (/^\/sin-anuncios\//.test(ruta_)) el = $(".cabecera .nav-sa"); else if (window.IMAGOMAKK && IMAGOMAKK.herramientas[ruta_.replace(/^\/|\/$/g, "")]) el = $("#boton-herr");
+    if (ruta_ === "/" || ruta_ === "/index.html") el = $(".cabecera .nav-inicio"); else if (/^\/preguntas-frecuentes\//.test(ruta_)) el = $(".cabecera .nav-faq"); else if (/^\/sin-anuncios\//.test(ruta_)) el = $(".cabecera .nav-sa"); else if (/^\/secuencias\//.test(ruta_)) el = $(".cabecera .nav-sec"); else if (window.IMAGOMAKK && IMAGOMAKK.herramientas[ruta_.replace(/^\/|\/$/g, "")]) el = $("#boton-herr");
     if (el) {
       el.classList.add("nav-actual");
       if (el.tagName === "A") el.setAttribute("aria-current", "page");
@@ -1035,7 +1036,7 @@
   };
   var cargasAnuncio = 1;
   var textoZonaPortada = [ $("#zona .zona-titulo").textContent, $("#zona .boton-elegir").textContent ];
-  var destino = null;
+  var destino = null, sinRenovar = false;
   function leerRuta() {
     var h = destino !== null ? destino : VISTA ? (location.hash || "").replace(/^#\/?/, "") : IM_RUTA().replace(/^\/+|\/+$/g, "");
     if (!h) return {
@@ -1045,7 +1046,7 @@
       tipo: "herramienta",
       slug: h
     };
-    if (C.paginas[h] || h === "preguntas-frecuentes" || h === "escribinos") return {
+    if (C.paginas[h] || h === "preguntas-frecuentes" || h === "escribinos" || h === "secuencias") return {
       tipo: "texto",
       slug: h
     };
@@ -1077,14 +1078,14 @@
     } else {
       pintarTexto(ruta.slug);
     }
-    if (primeraCarga || anterior.tipo !== ruta.tipo || anterior.slug !== ruta.slug) renovarAnuncio(); else pintarCargas();
+    if (sinRenovar) pintarCargas(); else if (primeraCarga || anterior.tipo !== ruta.tipo || anterior.slug !== ruta.slug) renovarAnuncio(); else pintarCargas();
     cerrarPanel();
     actualizarEstado();
     marcarGrilla();
     ubicarAnuncio();
     var anclaDestino = !VISTA && location.hash && !/^#\//.test(location.hash) && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (anclaDestino) anclaDestino.scrollIntoView(); else window.scrollTo(0, 0);
-    if (ESCRITORIO) document.dispatchEvent(new CustomEvent("imagomakk-ruta"));
+    document.dispatchEvent(new CustomEvent("imagomakk-ruta"));
   }
   var angosta = window.matchMedia("(max-width:779px)");
   function ubicarOpciones() {
@@ -1139,6 +1140,19 @@
     if (!a || e.defaultPrevented || a.target || /^\/\//.test(a.getAttribute("href")) || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return null;
     return a;
   }
+  window.IMAGOMAKK_IR_DENTRO = function(slug) {
+    if (VISTA) {
+      window.IMAGOMAKK_IR(slug);
+      return;
+    }
+    destino = slug;
+    sinRenovar = true;
+    try {
+      mostrar();
+    } finally {
+      sinRenovar = false;
+    }
+  };
   if (VISTA) {
     var ir = function(slug) {
       destino = slug;
@@ -2057,15 +2071,70 @@
     docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   };
+  function resumenOpciones() {
+    var es = function(el) {
+      if (!el) return "";
+      var t = "", w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      while (n = w.nextNode()) {
+        if (n.parentNode.closest("output, small, ul, button.boton-borde")) continue;
+        t += n.__tr != null && n.__tr === n.nodeValue && n.__orig != null ? n.__orig : n.nodeValue;
+      }
+      return t;
+    };
+    var limpio = function(t) {
+      return String(t || "").replace(/\s+/g, " ").trim().replace(/:$/, "");
+    };
+    var ve = function(el) {
+      return !el.closest("[hidden]");
+    }, out = [];
+    $$(".h-opciones .desp, .h-opciones .opc-campo, .h-opciones .opc-check").filter(ve).forEach(function(el) {
+      if (el.classList.contains("desp")) {
+        out.push([ limpio(es($(".desp-rotulo", el))), limpio(es($(".desp-valor", el))) ]);
+        return;
+      }
+      var inp = $("input:not([type=file]), select, textarea", el);
+      if (el.classList.contains("opc-check")) {
+        if (inp) out.push([ limpio(es(el)), inp.checked ? "Sí" : "No" ]);
+        return;
+      }
+      var rot = limpio(es($("span", el)));
+      if (!inp) {
+        var nom = $("small", el);
+        if (nom && nom.textContent.trim() && !/^Ninguna/.test(es(nom))) out.push([ rot, limpio(nom.textContent) ]);
+        return;
+      }
+      if (inp.type === "range") {
+        var o = $("output", el);
+        out.push([ rot, limpio(o ? o.textContent : inp.value) ]);
+        return;
+      }
+      if (inp.type === "color") {
+        out.push([ rot, inp.value ]);
+        return;
+      }
+      if (!String(inp.value).trim()) return;
+      out.push([ rot, limpio(inp.tagName === "SELECT" ? inp.options[inp.selectedIndex].text : inp.value) ]);
+    });
+    return out.filter(function(x) {
+      return x[0];
+    });
+  }
   function procesar(op) {
     op = op || {};
     var capa = capaEspera();
     capa.texto(op.textoInicial || "Procesando…");
     var cancelado = false, viejo = false;
-    enCurso = {
+    var forzado = false, yo;
+    enCurso = yo = {
       cancelar: function() {
         cancelado = true;
         if (op.alCancelar) op.alCancelar();
+      },
+      forzar: function() {
+        this.cancelar();
+        forzado = true;
+        capa.cerrar();
+        if (enCurso === yo) enCurso = null;
       }
     };
     capa.alCancelar(function() {
@@ -2079,11 +2148,12 @@
         return cancelado;
       });
     }).then(function(prep) {
+      if (forzado) return null;
       if (cancelado) throw {
         codigo: "cancelado"
       };
       capa.cerrar();
-      enCurso = null;
+      if (enCurso === yo) enCurso = null;
       viejo = avisoTok === avisoAntes;
       if (captura) {
         var cap = captura;
@@ -2123,6 +2193,7 @@
         return prep;
       });
     }).then(function(prep) {
+      if (forzado) return prep;
       contar({
         accion: "procesar",
         resultado: "ok"
@@ -2135,8 +2206,9 @@
       }
       return prep;
     }).catch(function(e) {
+      if (forzado) return;
       capa.cerrar();
-      enCurso = null;
+      if (enCurso === yo) enCurso = null;
       e = e || {};
       if (captura) {
         var cap2 = captura;
@@ -2907,6 +2979,12 @@
     procesar: procesar,
     capaEspera: capaEspera,
     peso: peso,
+    entregarResultados: function(l, nombreZip) {
+      entregar(l, null, nombreZip);
+    },
+    nombreSalida: function(n) {
+      return nombreSalida(n);
+    },
     textoError: function(e) {
       return (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e);
     },
@@ -3004,6 +3082,12 @@
     },
     enCurso: function() {
       return !!enCurso;
+    },
+    cancelarProceso: function() {
+      if (enCurso) enCurso.forzar();
+    },
+    resumenOpciones: function() {
+      return resumenOpciones();
     },
     leerOpciones: function() {
       var o = {};
@@ -3358,6 +3442,9 @@
     if (slug === "preguntas-frecuentes") {
       html = "<h1>Preguntas frecuentes</h1>" + faqHtml(C.comunes) + FORM;
       document.title = "Preguntas frecuentes — Imagomakk";
+    } else if (slug === "secuencias") {
+      html = '<h1>Secuencias</h1><p class="bajada">Hacé varias cosas con tus imágenes de una sola vez, de manera local (sin subirlas a ningún servidor).</p>' + '<div id="lugar-zona-sec"></div><div id="lugar-sec"></div>';
+      document.title = "Secuencias — Imagomakk";
     } else if (slug === "escribinos") {
       html = FORM.replace("<h3>Escribinos</h3>", "<h1>Escribinos</h1>");
       document.title = "Escribinos — Imagomakk";
@@ -3406,6 +3493,14 @@
     v.innerHTML = '<div class="envoltura texto-cuerpo"><div class="texto-legal">' + html + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside></div>' + '<aside class="texto-lado" aria-label="Publicidad"><div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div></aside></div>';
     activarForm(v);
     if ($("#sa-caja", v)) pintarSinAnuncios();
+    if (slug === "secuencias") {
+      $("#lugar-zona-sec", v).appendChild(zona);
+      $("#zona .zona-titulo").textContent = textoZonaPortada[0];
+      $("#zona .boton-elegir").textContent = textoZonaPortada[1];
+      if (window.IMSecuencias) IMSecuencias.pintar($("#lugar-sec", v), {
+        sinIntro: true
+      });
+    }
     alinearLado();
   }
   function alinearLado() {
