@@ -721,8 +721,6 @@ export default {
         error: "servidor"
       }, 500);
     }
-    // (01/12) Páginas, CSS y JS propios: el navegador pregunta siempre si cambiaron (respuesta corta si no). Sin esto,
-    // un teléfono juntó la página nueva con el CSS viejo guardado. Las librerías y las letras no cambian: se dejan.
     const resp = await env.ASSETS.fetch(req);
     if (!/^\/(vendor|fuentes|img)\//.test(url.pathname) && /(\/|\.html|\.css|\.js|\.mjs|\.json)$/.test(url.pathname)) {
       const r = new Response(resp.body, resp);
