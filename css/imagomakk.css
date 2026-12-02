@@ -119,6 +119,7 @@ h1{margin:0;font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp
 .banda a{color:#F0ECE4;display:flex;align-items:center;gap:10px}
 .banda img{width:40px;height:40px;display:block}
 .banda .nombre-thormakk{font-size:14px;letter-spacing:.3px}
+.banda .otras{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.banda .otras a{display:inline;color:#F0ECE4;text-decoration:none}.banda .otras a:hover{text-decoration:underline}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:640px){.nav{gap:14px}.cabecera .envoltura{flex-wrap:nowrap}.nav a{display:none}}
 @media (min-width:1800px){
