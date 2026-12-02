@@ -84,7 +84,7 @@
       return C.herramientas[s] && lugar(s) !== "no";
     });
   }
-  var pasos = [], avisoTxt = "", editando = null, caja = null, cargada = null;
+  var pasos = [], avisoTxt = "", editando = null, caja = null, lado = null, lado2 = null, cargada = null;
   function lugar(s) {
     return INICIO.indexOf(s) >= 0 ? "inicio" : MEDIO.indexOf(s) >= 0 ? "medio" : FINAL.indexOf(s) >= 0 ? "final" : "no";
   }
@@ -178,9 +178,11 @@
     var deAUno = !pasos.some(function(x) {
       return A_MANO.indexOf(x.slug) >= 0 || JUNTAN.indexOf(x.slug) >= 0;
     });
-    p.innerHTML = (/sin-intro/.test(p.className) ? "" : '<p class="sec-intro">Hacé varias cosas con tus imágenes de una sola vez, de manera local (sin subirlas a ningún servidor).</p>') + '<p class="sec-listas"><span>Secuencias listas:</span> ' + LISTAS.map(function(l, i) {
+    var lado2Ok = lado2 && lado2.isConnected;
+    var listasHtml = '<p class="sec-listas"><span>Secuencias listas:</span> ' + LISTAS.map(function(l, i) {
       return '<button type="button" class="boton-borde" data-lista="' + i + '">' + esc(l[0]) + "</button>";
-    }).join(" ") + "</p>" + '<div class="sec-fila" aria-label="Pasos de la secuencia">' + (pasos.length ? pasos.map(function(x, i) {
+    }).join(" ") + "</p>";
+    var principal = (/sin-intro/.test(p.className) ? "" : '<p class="sec-intro">Hacé varias cosas con tus imágenes de una sola vez, de manera local (sin subirlas a ningún servidor).</p>') + (lado2Ok ? "" : listasHtml) + '<div class="sec-fila" aria-label="Pasos de la secuencia">' + (pasos.length ? pasos.map(function(x, i) {
       return '<span class="sec-paso" draggable="true" data-i="' + i + '"><button type="button" class="sec-nombre" data-config="' + i + '" title="Opciones de este paso">' + (i + 1) + ". " + esc(nombre(x.slug)) + "</button>" + '<button type="button" data-mover="-1" data-i="' + i + '" aria-label="Antes"' + (i ? "" : " disabled") + '>‹</button><button type="button" data-mover="1" data-i="' + i + '" aria-label="Después"' + (i < pasos.length - 1 ? "" : " disabled") + '>›</button><button type="button" data-quitar="' + i + '" aria-label="Quitar">✕</button></span>';
     }).join("") : '<span class="sec-vacia">Arrastrá las herramientas a la fila de pasos, en el orden en que querés que se apliquen. Podés reordenarlas arrastrándolas y quitar cualquiera.</span>') + "</div>" + resumenPasos() + '<p class="sec-aviso" role="status"' + (avisoTxt && avisoTxt.length ? "" : " hidden") + ">" + partes(avisoTxt) + "</p>" + (avisosOrden(lista).length ? '<p class="sec-orden">' + avisosOrden(lista).map(esc).join(" ") + "</p>" : "") + '<div class="sec-herrs">' + C.grupos.map(function(g) {
       var hs = delGrupo(g);
@@ -189,23 +191,31 @@
         var m = motivo(lista, s, lista.length);
         return '<span class="sec-herr' + (m ? " gris" : "") + '" draggable="true" data-slug="' + s + '"' + (m ? ' data-motivo="' + esc(m) + '"' : "") + ">" + esc(nombre(s)) + '<button type="button" data-agregar="' + s + '" aria-label="Agregar a la secuencia" title="Agregar a la secuencia">+</button></span>';
       }).join("") + "</div>";
-    }).join("") + "</div>" + '<div class="sec-acciones"><span class="sec-procesar"><span>Procesar</span>' + '<button type="button" class="boton-principal" data-correr="lista"' + (pasos.length && n ? "" : " disabled") + ">" + (n === 1 ? IMT("El archivo cargado") : IMT("Los {0} archivos cargados", [ n ])) + "</button>" + (APP ? '<button type="button" class="boton-borde" data-correr="archivos"' + (deAUno ? "" : " disabled") + ">Elegir archivos</button>" : "") + (APP ? '<button type="button" class="boton-borde" data-correr="carpeta"' + (pasos.length && deAUno ? "" : " disabled") + ">Una carpeta entera</button>" : "") + "</span>" + '<label class="sec-guardar">Guardar la secuencia <input type="text" placeholder="Nombre" data-nombre><button type="button" class="boton-borde" data-guardar' + (pasos.length ? "" : " disabled") + ">Guardar</button></label></div>" + (gs.length ? '<div class="sec-guardadas"><p>Secuencias guardadas:</p>' + gs.map(function(g, i) {
+    }).join("") + "</div>";
+    var guardadasHtml = gs.length ? '<div class="sec-guardadas"><p>Secuencias guardadas:</p>' + gs.map(function(g, i) {
       return "<p><b>" + esc(g.nombre) + "</b> <small>(" + g.pasos.map(function(x) {
         return esc(nombre(x.slug));
       }).join(" → ") + ')</small> <button type="button" data-usar="' + i + '">usar</button> · <button type="button" data-cambiar="' + i + '">cambiar</button> · <button type="button" data-borrar="' + i + '">borrar</button></p>';
-    }).join("") + "</div>" : "");
+    }).join("") + "</div>" : "";
+    var acciones = '<div class="sec-acciones"><span class="sec-procesar">' + '<button type="button" class="boton-principal" data-correr="lista"' + (pasos.length && n ? "" : " disabled") + ">" + IMT("Procesar secuencia") + "</button>" + (APP ? '<button type="button" class="boton-borde" data-correr="archivos"' + (deAUno ? "" : " disabled") + ">Elegir archivos</button>" : "") + (APP ? '<button type="button" class="boton-borde" data-correr="carpeta"' + (pasos.length && deAUno ? "" : " disabled") + ">Una carpeta entera</button>" : "") + "</span>" + '<label class="sec-guardar"><span>Guardar la secuencia</span> <input type="text" placeholder="Nombre" data-nombre><button type="button" class="boton-borde" data-guardar' + (pasos.length ? "" : " disabled") + ">Guardar</button></label></div>" + (lado2Ok ? "" : guardadasHtml);
+    var conLado = lado && lado.isConnected, a = conLado ? lado : p, nombreEscrito = (document.querySelector("[data-nombre]") || {}).value || "";
+    if (conLado) {
+      p.innerHTML = '<div id="resultados"></div>' + principal;
+      lado.innerHTML = acciones;
+    }
+    if (lado2Ok) lado2.innerHTML = '<div class="sec-tarjeta-listas">' + listasHtml + guardadasHtml + "</div>"; else p.innerHTML = principal + acciones;
     if (!n) {
-      var b = $("[data-correr='lista']", p);
+      var b = $("[data-correr='lista']", a);
       if (b) b.hidden = true;
-      if (!APP) $(".sec-procesar", p).hidden = true;
+      if (!APP) $(".sec-procesar", a).hidden = true;
     }
-    {
+    var nom = document.querySelector("[data-nombre]");
+    if (nom && nombreEscrito) nom.value = nombreEscrito;
+    if (!conLado) {
       var acc = $(".sec-acciones", p);
-      if (acc && !$("#resultados", p)) {
-        acc.insertAdjacentHTML("afterend", '<div id="resultados"></div>');
-        if (IM.repintarResultados) IM.repintarResultados();
-      }
+      if (acc && !$("#resultados", p)) acc.insertAdjacentHTML("afterend", '<div id="resultados"></div>');
     }
+    if (IM.repintarResultados) IM.repintarResultados();
   }
   function partes(t) {
     return (Array.isArray(t) ? t : t ? [ t ] : []).map(function(x) {
@@ -290,7 +300,7 @@
         if (API && pasos.length) API.correrSecuencia(JSON.parse(JSON.stringify(pasos)), b.dataset.correr, cargada);
       } else if (b.dataset.config) {
         if (!(window.IM && IM.archivos && IM.archivos().length)) {
-          avisar("Soltá un archivo arriba para ver las opciones sobre él.");
+          avisar("Cargar un archivo para continuar");
           return;
         }
         var i = +b.dataset.config, x = pasos[i], API2 = WEB;
@@ -424,11 +434,16 @@
         c.className = "procesando sec-trabajo";
         c.setAttribute("role", "alertdialog");
         c.setAttribute("aria-live", "polite");
-        c.innerHTML = '<div class="proc-caja"><span class="spinner" aria-hidden="true"></span><p class="proc-texto"></p><button type="button" class="boton-borde">Cancelar</button></div>';
+        c.innerHTML = '<div class="proc-caja"><span class="spinner" aria-hidden="true"></span><p class="proc-texto"></p><p class="proc-sub"></p><button type="button" class="boton-borde">Cancelar</button></div>';
         document.body.appendChild(c);
         requestAnimationFrame(function() {
           c.classList.add("visible");
         });
+        document.body.classList.add("sec-corriendo");
+        var reloj = setInterval(function() {
+          var o = document.querySelector(".procesando:not(.sec-trabajo) .proc-texto"), sub = c.querySelector(".proc-sub"), t = o ? o.textContent.trim() : "";
+          if (sub.textContent !== t) sub.textContent = t;
+        }, 250);
         $("button", c).addEventListener("click", function() {
           if (cancel) return;
           cancel = true;
@@ -443,8 +458,11 @@
           ver: function(si) {
             c.classList.toggle("visible", si);
             c.style.pointerEvents = si ? "" : "none";
+            document.body.classList.toggle("sec-mano", !si);
           },
           cerrar: function() {
+            clearInterval(reloj);
+            document.body.classList.remove("sec-corriendo", "sec-mano");
             c.classList.remove("visible");
             setTimeout(function() {
               c.remove();
@@ -493,7 +511,7 @@
                     if (x.opciones) IM.ponerOpciones(x.opciones);
                     capa.ver(false);
                     esperando = mal;
-                    IM.tarjetaPaso([ paso, "Hacé tu parte y tocá «Seguir»." ], [ [ "Seguir", function() {
+                    IM.tarjetaPaso(paso, [ [ "Seguir", function() {
                       esperando = null;
                       capa.ver(true);
                       ventana(x.slug, "proceso");
@@ -638,6 +656,16 @@
       caja.className = "secuencias" + (op && op.sinIntro ? " sin-intro" : "");
       cuerpo.appendChild(caja);
       eventos(caja);
+      lado = op && op.lado ? op.lado : null;
+      if (lado) {
+        lado.classList.add("secuencias", "sec-lado");
+        eventos(lado);
+      }
+      lado2 = op && op.lado2 ? op.lado2 : null;
+      if (lado2) {
+        lado2.classList.add("secuencias", "sec-lado2");
+        eventos(lado2);
+      }
       pintar();
     },
     guardadas: guardadas,
@@ -659,7 +687,9 @@
   if (!APP) {
     var l0 = document.getElementById("lugar-sec");
     if (l0 && !l0.firstChild) window.IMSecuencias.pintar(l0, {
-      sinIntro: true
+      sinIntro: true,
+      lado: document.getElementById("lado-sec"),
+      lado2: document.getElementById("lado-sec2")
     });
   }
 })();

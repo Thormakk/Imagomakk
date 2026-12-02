@@ -1095,6 +1095,7 @@
     actualizarEstado();
     marcarGrilla();
     ubicarAnuncio();
+    pedirAnuncios(false);
     var anclaDestino = !VISTA && location.hash && !/^#\//.test(location.hash) && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (anclaDestino) anclaDestino.scrollIntoView(); else if (!enVentana) window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent("imagomakk-ruta"));
@@ -1137,7 +1138,68 @@
   function renovarAnuncio() {
     if (!primeraCarga) cargasAnuncio++;
     pintarCargas();
+    pedirAnuncios(true);
   }
+  var ADS_BLOQUES = {
+    "300x250": "2900662247",
+    "160x600": "3168255558",
+    "728x90": "1587580570",
+    "468x60": "9158948836"
+  };
+  var ADS_CLIENTE = "ca-pub-1961541553388127";
+  var adsRenovar = false, adsProgramado = 0;
+  function anunciosReales() {
+    var d = document.documentElement;
+    return d.classList.contains("produccion") && !d.classList.contains("sin-anuncios") && !self.crossOriginIsolated;
+  }
+  function medidaAnuncio(caja) {
+    var a = caja.parentElement;
+    if (a.classList.contains("anuncio-columna")) return "160x600";
+    if (a.classList.contains("anuncio-herr")) return "300x250";
+    var w = caja.offsetWidth;
+    return w >= 728 ? "728x90" : w >= 468 ? "468x60" : "";
+  }
+  function llenarAnuncios(renovar) {
+    if (!anunciosReales()) return;
+    $$(".anuncio > div").forEach(function(caja) {
+      if (!caja.getClientRects().length || !caja.offsetWidth) return;
+      var m = medidaAnuncio(caja), ins = caja.querySelector("ins.adsbygoogle");
+      if (!m || !ADS_BLOQUES[m]) {
+        if (ins) caja.removeChild(ins);
+        return;
+      }
+      if (ins && !renovar && ins.dataset.medida === m) return;
+      var p = m.split("x");
+      ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.dataset.medida = m;
+      ins.style.cssText = "display:inline-block;flex:none;margin:-1px;width:" + p[0] + "px;height:" + p[1] + "px";
+      ins.setAttribute("data-ad-client", ADS_CLIENTE);
+      ins.setAttribute("data-ad-slot", ADS_BLOQUES[m]);
+      caja.textContent = "";
+      caja.appendChild(ins);
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {}
+    });
+  }
+  function pedirAnuncios(renovar) {
+    if (renovar) adsRenovar = true;
+    if (adsProgramado) return;
+    adsProgramado = setTimeout(function() {
+      var r = adsRenovar;
+      adsRenovar = false;
+      adsProgramado = 0;
+      llenarAnuncios(r);
+    }, 0);
+  }
+  var adsAncho = 0;
+  window.addEventListener("resize", function() {
+    clearTimeout(adsAncho);
+    adsAncho = setTimeout(function() {
+      pedirAnuncios(false);
+    }, 250);
+  });
   function pintarCargas() {
     $$("[data-anuncio-carga]").forEach(function(e) {
       e.textContent = "Carga " + cargasAnuncio;
@@ -3612,7 +3674,7 @@
       if (enLista) html += "</ul>";
       if (enPasos) html += "</ol>";
     }
-    v.innerHTML = '<div class="envoltura texto-cuerpo"><div class="texto-legal">' + html + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside></div>' + '<aside class="texto-lado" aria-label="Publicidad"><div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div></aside></div>';
+    v.innerHTML = '<div class="envoltura texto-cuerpo"><div class="texto-legal">' + html + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside></div>' + '<aside class="texto-lado" aria-label="Publicidad">' + (slug === "secuencias" ? '<div id="lado-sec"></div>' : "") + '<div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div>' + (slug === "secuencias" ? '<div id="lado-sec2"></div>' : "") + "</aside></div>";
     activarForm(v);
     if ($("#sa-caja", v)) pintarSinAnuncios();
     if (slug === "secuencias") {
@@ -3620,7 +3682,9 @@
       $("#zona .zona-titulo").textContent = textoZonaPortada[0];
       $("#zona .boton-elegir").textContent = textoZonaPortada[1];
       if (window.IMSecuencias) IMSecuencias.pintar($("#lugar-sec", v), {
-        sinIntro: true
+        sinIntro: true,
+        lado: $("#lado-sec", v),
+        lado2: $("#lado-sec2", v)
       });
     }
     alinearLado();
@@ -3629,7 +3693,8 @@
     var v = $("#vista-texto"), lado = v && $(".texto-lado", v), cuerpo = v && $(".texto-cuerpo", v), h1 = v && $("h1", v);
     if (!lado || !cuerpo || !h1 || !h1.nextElementSibling) return;
     lado.style.marginTop = "0px";
-    var m = h1.nextElementSibling.getBoundingClientRect().top - cuerpo.getBoundingClientRect().top;
+    var ref = $("#lugar-zona-sec", v) || h1.nextElementSibling;
+    var m = ref.getBoundingClientRect().top - cuerpo.getBoundingClientRect().top;
     lado.style.marginTop = Math.max(0, Math.round(m)) + "px";
   }
   window.addEventListener("resize", debounceLado);

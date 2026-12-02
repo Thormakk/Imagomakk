@@ -1124,3 +1124,27 @@ body.sec-ventana-oculta #vista-herramienta{visibility:hidden;animation:none}
 body.sec-ventana-sale::before,body.sec-ventana-sale #vista-herramienta{opacity:0;transition:opacity .46s var(--resorte)}
 .sec-tarjeta .sec-tarjeta-sub{font-weight:400;color:var(--sec);font-size:14px;margin-top:-6px}
 .secuencias #resultados{margin-top:24px}
+.texto-lado .sec-lado{margin:0 0 40px}
+.texto-lado .sec-lado:empty{display:none}
+.sec-lado .sec-acciones{margin:0;gap:22px;align-items:stretch}
+.sec-lado .sec-procesar{flex-direction:column;align-items:stretch;gap:8px;font-size:14px}
+.sec-lado .sec-procesar>span{margin:0}
+.sec-lado .sec-procesar .boton-principal{width:100%;padding:0 16px}
+.sec-lado .sec-guardar{display:flex;flex-wrap:wrap;gap:8px}
+.sec-lado .sec-guardar>span{flex-basis:100%;font-weight:600}
+.sec-lado .sec-guardar input{flex:1;min-width:0;width:auto}
+.sec-lado .sec-guardadas{margin-top:18px}
+.sec-lado .sec-guardadas>p:first-child{font-weight:600;color:var(--tx)}
+.secuencias > #resultados:first-child{margin:0 0 24px}
+.secuencias > #resultados:empty,.secuencias > #resultados[hidden]{margin:0}
+.secuencias.sec-lado{margin-top:0}
+body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidden!important}
+.sec-trabajo .proc-sub{margin:-4px 0 0;font-size:14px;color:var(--sec);min-height:1.2em;text-align:center}
+.sec-trabajo .proc-sub:empty{display:none}
+.texto-lado .sec-lado2{margin:40px 0 0}
+.texto-lado .sec-lado2:empty{display:none}
+.sec-tarjeta-listas{padding:16px;border:.5px solid var(--linea2);border-radius:8px;background:var(--hoja);display:flex;flex-direction:column;gap:18px}
+.sec-tarjeta-listas .sec-listas{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.sec-tarjeta-listas .sec-listas>span,.sec-tarjeta-listas .sec-guardadas>p:first-child{font-weight:600;color:var(--tx);font-size:14px;margin:0}
+.sec-tarjeta-listas .sec-listas .boton-borde{width:100%;margin:0;text-align:left;justify-content:flex-start}
+.sec-tarjeta-listas .sec-guardadas{margin:0}
