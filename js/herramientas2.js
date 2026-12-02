@@ -734,6 +734,7 @@
       };
     },
     procesar: function() {
+      var soloIco = /favicon\.ico/i.test(IM.opcion("Qué descargar") || "");
       cadaImagen("Creando el favicon", function(f) {
         var d = {
           f: f
@@ -746,8 +747,24 @@
               return new Uint8Array(a);
             });
           };
+          if (soloIco) return Promise.all([ png(16), png(32), png(48) ]);
           return Promise.all([ png(16), png(32), png(48), png(180, fondoIphone(img)), png(192), png(512) ]);
         }).then(function(p) {
+          if (soloIco) return {
+            nombre: base(d.f.name) + "-favicon.ico",
+            blob: new Blob([ ico([ {
+              lado: 16,
+              datos: p[0]
+            }, {
+              lado: 32,
+              datos: p[1]
+            }, {
+              lado: 48,
+              datos: p[2]
+            } ]) ], {
+              type: "image/x-icon"
+            })
+          };
           var nombre = base(d.f.name).replace(/[^\w .-]/g, "").slice(0, 40);
           var manifiesto = JSON.stringify({
             name: nombre,

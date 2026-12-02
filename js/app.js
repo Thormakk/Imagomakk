@@ -2924,9 +2924,12 @@
     return '<span class="mini">' + (f.name.match(/\.(\w+)$/) || [ , "" ])[1].toUpperCase().slice(0, 4) + "</span>";
   }
   if (!window.IMAGOMAKK_ESCRITORIO && navigator.canShare && navigator.share) {
+    var COMPARTIBLE = /^(image|audio|video)\/|^application\/pdf$|^text\/(plain|csv|html|css)$/;
     window.IMAGOMAKK_PUEDE_COMPARTIR = function(files) {
       try {
-        return navigator.canShare({
+        return files.every(function(f) {
+          return COMPARTIBLE.test(f.type) && !/\.zip$/i.test(f.name);
+        }) && navigator.canShare({
           files: files
         });
       } catch (e) {
@@ -2936,7 +2939,9 @@
     window.IMAGOMAKK_COMPARTIR = function(files) {
       navigator.share({
         files: files
-      }).catch(function() {});
+      }).catch(function(e) {
+        if (!e || e.name !== "AbortError") files.forEach(descargar);
+      });
     };
   }
   function compartible(files) {

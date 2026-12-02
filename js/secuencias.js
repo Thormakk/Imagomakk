@@ -178,7 +178,11 @@
     var deAUno = !pasos.some(function(x) {
       return A_MANO.indexOf(x.slug) >= 0 || JUNTAN.indexOf(x.slug) >= 0;
     });
-    var lado2Ok = lado2 && lado2.isConnected;
+    var visible = function(e) {
+      var c = e && e.isConnected && (e.closest(".texto-lado") || e.parentElement);
+      return !!(c && c.getClientRects().length);
+    };
+    var lado2Ok = visible(lado2);
     var listasHtml = '<p class="sec-listas"><span>Secuencias listas:</span> ' + LISTAS.map(function(l, i) {
       return '<button type="button" class="boton-borde" data-lista="' + i + '">' + esc(l[0]) + "</button>";
     }).join(" ") + "</p>";
@@ -198,12 +202,17 @@
       }).join(" → ") + ')</small> <button type="button" data-usar="' + i + '">usar</button> · <button type="button" data-cambiar="' + i + '">cambiar</button> · <button type="button" data-borrar="' + i + '">borrar</button></p>';
     }).join("") + "</div>" : "";
     var acciones = '<div class="sec-acciones"><span class="sec-procesar">' + '<button type="button" class="boton-principal" data-correr="lista"' + (pasos.length && n ? "" : " disabled") + ">" + IMT("Procesar secuencia") + "</button>" + (APP ? '<button type="button" class="boton-borde" data-correr="archivos"' + (deAUno ? "" : " disabled") + ">Elegir archivos</button>" : "") + (APP ? '<button type="button" class="boton-borde" data-correr="carpeta"' + (pasos.length && deAUno ? "" : " disabled") + ">Una carpeta entera</button>" : "") + "</span>" + '<label class="sec-guardar"><span>Guardar la secuencia</span> <input type="text" placeholder="Nombre" data-nombre><button type="button" class="boton-borde" data-guardar' + (pasos.length ? "" : " disabled") + ">Guardar</button></label></div>" + (lado2Ok ? "" : guardadasHtml);
-    var conLado = lado && lado.isConnected, a = conLado ? lado : p, nombreEscrito = (document.querySelector("[data-nombre]") || {}).value || "";
+    var conLado = visible(lado), a = conLado ? lado : p, nombreEscrito = (document.querySelector("[data-nombre]") || {}).value || "";
     if (conLado) {
       p.innerHTML = '<div id="resultados"></div>' + principal;
       lado.innerHTML = acciones;
     }
-    if (lado2Ok) lado2.innerHTML = '<div class="sec-tarjeta-listas">' + listasHtml + guardadasHtml + "</div>"; else p.innerHTML = principal + acciones;
+    if (lado2Ok) lado2.innerHTML = '<div class="sec-tarjeta-listas">' + listasHtml + guardadasHtml + "</div>"; else if (lado2) lado2.innerHTML = "";
+    if (!conLado) {
+      if (lado) lado.innerHTML = "";
+      var k = principal.indexOf('<div class="sec-herrs">');
+      p.innerHTML = lado ? principal.slice(0, k) + acciones + principal.slice(k) : principal + acciones;
+    }
     if (!n) {
       var b = $("[data-correr='lista']", a);
       if (b) b.hidden = true;
@@ -667,6 +676,26 @@
         eventos(lado2);
       }
       pintar();
+      if (lado && !pintar.mirando) {
+        pintar.mirando = true;
+        var colVisible = function() {
+          var c = lado && lado.closest(".texto-lado");
+          return !!(c && c.getClientRects().length);
+        }, antes = colVisible();
+        var revisar = function() {
+          if (!caja || !caja.isConnected) return;
+          var v = colVisible();
+          if (v !== antes) {
+            antes = v;
+            pintar();
+          }
+        };
+        window.addEventListener("resize", revisar);
+        new MutationObserver(revisar).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: [ "class" ]
+        });
+      }
     },
     guardadas: guardadas,
     nombre: nombre,
