@@ -1149,3 +1149,5 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .sec-tarjeta-listas .sec-listas>span,.sec-tarjeta-listas .sec-guardadas>p:first-child{font-weight:600;color:var(--tx);font-size:14px;margin:0}
 .sec-tarjeta-listas .sec-listas .boton-borde{width:100%;margin:0;text-align:left;justify-content:flex-start}
 .sec-tarjeta-listas .sec-guardadas{margin:0}
+.boton-camara,.vacia .tactil{display:none}
+@media (hover:none) and (pointer:coarse){.boton-camara{display:inline-block}.vacia .tactil{display:inline-block;margin:10px 4px 0}.vacia .boton-elegir:not(.tactil){display:none}}

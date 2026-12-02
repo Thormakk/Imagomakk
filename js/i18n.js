@@ -62,7 +62,7 @@
         var v = r[j + 1], tv = v;
         if (/[A-Za-zÁÉÍÓÚáéíóúñ]{2}/.test(v) && !/\.[A-Za-z0-9]{2,5}$/.test(v) && !NO_TEXTO.test(v)) {
           tv = v === s ? v : TR(v, true);
-          if (tv === v) sirve = false;
+          if (tv === v && !Object.prototype.hasOwnProperty.call(D, v)) sirve = false;
         }
         t = t.split("{" + n + "}").join(tv);
       });
