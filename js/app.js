@@ -547,10 +547,32 @@
   });
   var camara = $("#camara");
   if (camara) {
-    $$("[data-camara]").forEach(function(b) {
-      b.addEventListener("click", function() {
+    var camaraLista = null;
+    function abrirCamara() {
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+        camara.click();
+        return;
+      }
+      camaraLista = camaraLista || new Promise(function(ok, mal) {
+        var s = document.createElement("script");
+        s.src = "/js/camara.js";
+        s.onload = ok;
+        s.onerror = function() {
+          camaraLista = null;
+          mal();
+        };
+        document.head.appendChild(s);
+      });
+      camaraLista.then(function() {
+        return window.CAMARA_ABRIR();
+      }).then(function(f) {
+        if (f) agregar([ f ]);
+      }).catch(function() {
         camara.click();
       });
+    }
+    $$("[data-camara]").forEach(function(b) {
+      b.addEventListener("click", abrirCamara);
     });
     camara.addEventListener("change", function() {
       agregar(camara.files);
