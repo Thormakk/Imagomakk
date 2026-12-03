@@ -2831,7 +2831,7 @@
           var der = $(".visor-previa", cont);
           if (!der) {
             der = document.createElement("img");
-            der.className = "visor-previa";
+            der.className = "visor-previa visor-previa-libre";
             der.alt = "";
             v.lienzo.parentNode.insertBefore(der, v.capa);
           }
