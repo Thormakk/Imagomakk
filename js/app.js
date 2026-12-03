@@ -3102,6 +3102,18 @@
     return avisoResultados ? '<p class="aviso-res">' + esc(avisoResultados) + "</p>" : "";
   }
   window.IM = {
+    zonaPortadaEn: function(lugar) {
+      var padre = zona.parentNode, sig = zona.nextSibling, tt = $(".zona-titulo", zona), tb = $(".boton-elegir", zona), t0 = tt.textContent, b0 = tb.textContent;
+      lugar.appendChild(zona);
+      tt.textContent = textoZonaPortada[0];
+      tb.textContent = textoZonaPortada[1];
+      return function() {
+        if (!lugar.contains(zona) || !padre) return;
+        if (sig && sig.parentNode === padre) padre.insertBefore(zona, sig); else padre.appendChild(zona);
+        tt.textContent = t0;
+        tb.textContent = b0;
+      };
+    },
     archivos: function() {
       return soloAptos ? aptos(ruta.slug) : archivos.slice();
     },
