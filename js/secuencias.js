@@ -70,6 +70,7 @@
     "crear-meme": [ [ "Letra", "La clásica de los memes (blanca con contorno negro)" ], [ "Tamaño de letra", "Automático (se ajusta al ancho)" ], [ "Mayúsculas", "Todo en mayúsculas" ], [ "Formato", "Igual que el original" ] ],
     "foto-carnet-y-pasaporte": [ [ "País y documento", "Estados Unidos: pasaporte y visa (51 × 51 mm)" ], [ "Fondo", "Blanco" ], [ "Para imprimir", "Solo la foto" ] ]
   };
+  window.IMAGOMAKK_OPC_INI = OPC_INI;
   var SUMAR = {
     "Tamaño y peso": [ [ "tamano-para-instagram", "redimensionar-imagen" ] ],
     Editar: [ [ "desenfocar-caras", null ] ]

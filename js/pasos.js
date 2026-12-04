@@ -85,8 +85,24 @@
       return false;
     });
   }
+  function yaEnFormato(file, o) {
+    var f = String(o && o["Convertir a"] || "").toLowerCase().replace("jpeg", "jpg");
+    var e = ((file.name || "").match(/\.(\w+)$/) || [ , "" ])[1].toLowerCase().replace("jpeg", "jpg");
+    return !!f && f === e;
+  }
+  function opcionesIniciales(slug) {
+    var o = {};
+    ((window.IMAGOMAKK_OPC_INI || {})[slug] || []).forEach(function(p) {
+      o[p[0]] = p[1];
+    });
+    return o;
+  }
   function unoPorLaHerramienta(file, opciones) {
     var slug = IM.ruta().slug;
+    if (slug === "convertir-imagen" && yaEnFormato(file, opciones || opcionesIniciales(slug))) return Promise.resolve([ {
+      nombre: file.name,
+      blob: file
+    } ]);
     if (slug === "redimensionar-imagen") {
       var o = opciones || IM.leerOpciones();
       return agrandaria(file, o).then(function(si) {
