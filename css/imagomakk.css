@@ -160,6 +160,9 @@ h1{margin:0;font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp
 .anuncio-herr div{width:300px;max-width:100%;height:250px}
 .anuncio small{font-size:11px;opacity:.7}
 .produccion .anuncio div,.produccion .anuncio div *{color:transparent}
+html:not(.produccion) .anuncio [data-medida]::before{content:"Espacio fijo " attr(data-medida)}
+.anuncio-columna [data-medida]{white-space:pre-line}
+html:not(.produccion) .anuncio-columna [data-medida]::before{content:"Espacio fijo\A" attr(data-medida)}
 .res-caja{margin-top:20px;border:1px solid var(--acento);border-radius:10px;background:var(--hoja);padding:14px 28px 12px}
 .res-rotulo{margin:0 0 4px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acento);font-weight:500}
 .res-lista{position:relative;list-style:none;margin:0 -12px;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--linea2) transparent}
@@ -889,6 +892,9 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .ver-lote{gap:18px}
 .ver-lote span{min-width:64px}
 .opc-campo:has(> input[type=range]) > span:first-child{flex:0 0 92px;white-space:nowrap}
+.opc-campo:has(> input[type=range]) > span:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.opc-campo:has(> input[type=range]){min-width:0;max-width:100%}
+.opc-campo:has(> input[type=range]) > input[type=range]{min-width:0}
 .opc-campo:has(> input[type=range]) > output{flex:0 0 34px;text-align:right}
 .carnet .visor-rotulo{margin:0}
 .h-opciones > .opc-campo:first-child{padding-top:0}
@@ -1068,6 +1074,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .sec-procesar .boton-principal{width:auto;padding:0 22px}
 .sec-guardar{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px}
 .sec-guardar input{padding:6px 8px;border:.5px solid var(--linea2);border-radius:6px;background:var(--hoja);color:var(--tx);font:inherit;width:180px}
+.sec-guardar{flex-wrap:wrap;max-width:100%}
+.sec-guardar input{flex:1 1 140px;min-width:0;max-width:220px}
 .sec-guardadas{font-size:14px}
 .sec-guardadas p{margin:4px 0}
 .sec-guardadas button{color:var(--acento);background:none;border:0;font:inherit;cursor:pointer;padding:0}

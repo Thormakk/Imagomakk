@@ -34,7 +34,7 @@
 <link as="font" crossorigin="" href="/fuentes/instrument-serif-latin-400-italic.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/fuentes/inter-latin-400-normal.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/fuentes/inter-latin-500-normal.woff2" rel="preload" type="font/woff2"/>
-<link href="/css/imagomakk.css?v=151" rel="stylesheet"/>
+<link href="/css/imagomakk.css?v=152" rel="stylesheet"/>
 <script>
 /* Tema antes de pintar (evita parpadeo). ?tema=tinta|papel */
 (function(){var d=document.documentElement;d.classList.add("js");setTimeout(function(){d.classList.add("armada")},4000);if(location.hostname==="imago.thormakk.dev")d.classList.add("produccion");try{if(localStorage.getItem("imagomakk-sin-anuncios")){d.classList.add("sin-anuncios");d.dataset.anuncio="ninguno"}}catch(e){}if(d.classList.contains("produccion")&&!d.classList.contains("sin-anuncios")&&!self.crossOriginIsolated){var a=document.createElement("script");a.async=true;a.crossOrigin="anonymous";a.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1961541553388127";document.head.appendChild(a)}var q=new URLSearchParams(location.search),t=q.get("tema");
@@ -109,7 +109,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 </header>
 <main>
 <div hidden="" id="vista-portada"><div class="envoltura portada">
-<div class="capa-anuncio" id="capa-anuncio"><aside aria-label="광고" class="anuncio anuncio-columna"><div>고정 영역<br/>160 × 600<small data-anuncio-carga=""></small></div></aside></div>
+<div class="capa-anuncio" id="capa-anuncio"><aside aria-label="광고" class="anuncio anuncio-columna"><div><b data-medida="160 × 600"></b><small data-anuncio-carga=""></small></div></aside></div>
 <section class="inicio">
 <div id="lugar-zona-portada">
 <div class="zona" id="zona">
@@ -130,7 +130,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <nav aria-label="이 파일들을 위한 도구" class="sugeridas" hidden="" id="sugeridas"></nav>
 </div>
 </section>
-<aside aria-label="광고" class="anuncio anuncio-franja"><div>고정 영역 <b class="t728">728 × 90</b><b class="t468">468 × 60</b><small data-anuncio-carga=""></small></div></aside>
+<aside aria-label="광고" class="anuncio anuncio-franja"><div><b class="t728" data-medida="728 × 90"></b><b class="t468" data-medida="468 × 60"></b><small data-anuncio-carga=""></small></div></aside>
 </div></div>
 <div id="vista-herramienta"><div class="envoltura prerender"><h1>JPG에서 WebP로</h1><p class="bajada">JPG를 용량이 더 작은 WebP로 변환합니다. 로컬에서 처리합니다(서버에 업로드하지 않음).</p><section><h2>옵션</h2><p>변환: JPG · PNG · WebP · AVIF.</p><p>품질: 높음 · 중간 · 낮음.</p><p>투명한 부분의 배경: 흰색 · 검은색.</p><p>결과: 이미지마다 파일 하나 · 모두 ZIP 하나로.</p></section><section><h2>사용 순서</h2><ol><li>위 영역에 이미지를 끌어다 놓으세요.</li><li>변환할 형식을 선택하세요.</li><li>"WebP로 변환"을 클릭하세요. 결과를 검토한 후 "다운로드"를 클릭하세요.</li></ol></section><section><h2>자주 묻는 질문</h2><details><summary>어떤 형식이 저에게 적합한가요?</summary><p>JPG는 어디로든 보내거나 업로드할 사진용입니다. PNG는 스크린샷, 그림, 투명한 이미지용입니다. WebP와 AVIF는 동일한 품질로 더 작으며, 현재 브라우저에서도 이를 지원합니다.</p></details><details><summary>품질이 떨어지나요?</summary><p>PNG는 떨어지지 않습니다. JPG, WebP, AVIF는 품질을 고를 수 있으며 "높음"에서는 차이가 보이지 않습니다.</p></details><details><summary>JPG로 전환하면 투명도는 어떻게 되나요?</summary><p>JPG는 투명도를 지원하지 않습니다: 투명 부분은 "투명한 부분의 배경"에서 선택한 색상으로 채워집니다.</p></details><details><summary>제 파일들이 어딘가에 업로드되어 있나요?</summary><p>아니요. 이미지는 브라우저에서 처리되며 컴퓨터를 떠나지 않습니다.</p></details><details><summary>제 원래 파일이 바뀌나요?</summary><p>아니요. 결과는 항상 새 복사본이고, 원본은 원래 그대로 컴퓨터에 남아 있습니다.</p></details><details><summary>오프라인에서도 작동하나요?</summary><p>네. 페이지가 로드되면 인터넷 연결이 끊겨도 정상적으로 작동합니다. HEIC 및 RAW 사진을 열고 AVIF에 저장하려면 필요한 정보를 처음 다운로드한 후 브라우저에 저장됩니다.</p></details></section></div></div>
 <div hidden="" id="vista-texto"></div>
@@ -147,16 +147,16 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <span class="otras">Thormakk의 다른 앱: <a data-no-traducir="" href="https://folio.thormakk.dev/ko/">Foliomakk</a> · <a data-no-traducir="" href="https://keyarmor.thormakk.dev/">KeyArmor</a> · <a data-no-traducir="" href="https://keyarmordocs.thormakk.dev/">KeyArmor Docs</a></span>
 </div></div>
 </footer>
-<script src="/js/i18n/rutas.js?v=151"></script><script src="/js/i18n/ko.js?v=151"></script><script src="/js/i18n.js?v=151"></script>
-<script src="/js/contenido.js?v=151"></script>
+<script src="/js/i18n/rutas.js?v=152"></script><script src="/js/i18n/ko.js?v=152"></script><script src="/js/i18n.js?v=152"></script>
+<script src="/js/contenido.js?v=152"></script>
 <script src="/vendor/fflate.min.js"></script>
-<script src="/js/motor.js?v=151"></script>
-<script src="/js/herramientas.js?v=151"></script>
-<script src="/js/sobre-foto.js?v=151"></script>
-<script src="/js/herramientas2.js?v=151"></script>
-<script src="/js/hojas.js?v=151"></script>
-<script src="/js/app.js?v=151"></script>
-<script src="/js/pasos.js?v=151"></script>
-<script src="/js/secuencias.js?v=151"></script>
+<script src="/js/motor.js?v=152"></script>
+<script src="/js/herramientas.js?v=152"></script>
+<script src="/js/sobre-foto.js?v=152"></script>
+<script src="/js/herramientas2.js?v=152"></script>
+<script src="/js/hojas.js?v=152"></script>
+<script src="/js/app.js?v=152"></script>
+<script src="/js/pasos.js?v=152"></script>
+<script src="/js/secuencias.js?v=152"></script>
 </body>
 </html>
