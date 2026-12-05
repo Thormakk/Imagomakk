@@ -1509,7 +1509,7 @@
       });
     }
   };
-  var MEDIDAS_REDES = [ "Instagram, vertical (1080 × 1350)", "Instagram, cuadrada (1080 × 1080)", "Instagram, horizontal (1080 × 566)", "Instagram, historia (1080 × 1920)", "Facebook, portada (1640 × 624)", "YouTube, miniatura (1280 × 720)", "LinkedIn, publicación (1200 × 627)", "X, publicación (1600 × 900)" ];
+  var MEDIDAS_REDES = [ "Instagram, vertical (1080 × 1350)", "Instagram, cuadrícula (1080 × 1440)", "Instagram, cuadrada (1080 × 1080)", "Instagram, horizontal (1080 × 566)", "Instagram, historia (1080 × 1920)", "Facebook, portada (1640 × 624)", "YouTube, miniatura (1280 × 720)", "LinkedIn, publicación (1200 × 627)", "X, publicación (1600 × 900)" ];
   function componerRedes(img, MW, MH, aj) {
     var c2 = document.createElement("canvas");
     c2.width = MW;

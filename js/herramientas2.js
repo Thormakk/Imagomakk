@@ -1389,10 +1389,38 @@
     };
     return [ lim("campo-cols"), lim("campo-filas") ];
   }
+  function esCuadriculaIG() {
+    return /Instagram/.test(IM.opcion(R_PARTES) || "") && !/carrusel/i.test(IM.opcion(R_PARTES) || "");
+  }
+  function marcoDivision(W, H) {
+    if (!esCuadriculaIG() || !W || !H) return {
+      x: 0,
+      y: 0,
+      w: 1,
+      h: 1
+    };
+    var r = 3 / 4;
+    if (W / H > r) {
+      var w = H * r / W;
+      return {
+        x: (1 - w) / 2,
+        y: 0,
+        w: w,
+        h: 1
+      };
+    }
+    var h = W / r / H;
+    return {
+      x: 0,
+      y: (1 - h) / 2,
+      w: 1,
+      h: h
+    };
+  }
   function lineasDivision(ancho, alto, dibujar) {
-    var p = partesElegidas();
-    for (var c = 1; c < p[0]; c++) dibujar(true, c / p[0]);
-    for (var f = 1; f < p[1]; f++) dibujar(false, f / p[1]);
+    var p = partesElegidas(), m = marcoDivision(ancho, alto);
+    for (var c = 1; c < p[0]; c++) dibujar(true, m.x + m.w * c / p[0], m);
+    for (var f = 1; f < p[1]; f++) dibujar(false, m.y + m.h * f / p[1], m);
   }
   H["dividir-imagen"] = {
     opcion: function(rotulo, valor, ui) {
@@ -1408,10 +1436,14 @@
       var lineas = function() {
         if (!v || !v.img) return;
         if (capa.parentNode !== v.capa.parentNode) v.capa.parentNode.insertBefore(capa, v.capa);
-        var html = "";
-        lineasDivision(1, 1, function(vertical, x) {
-          html += '<span class="div-linea ' + (vertical ? "v" : "h") + '" style="' + (vertical ? "left" : "top") + ":" + (x * 100).toFixed(3) + '%"></span>';
+        var html = "", P = function(n) {
+          return (n * 100).toFixed(3) + "%";
+        }, m = marcoDivision(v.img.width, v.img.height);
+        lineasDivision(v.img.width, v.img.height, function(vertical, x, m) {
+          html += '<span class="div-linea ' + (vertical ? "v" : "h") + '" style="' + (vertical ? "left:" + P(x) + ";top:" + P(m.y) + ";bottom:" + P(1 - m.y - m.h) : "top:" + P(x) + ";left:" + P(m.x) + ";right:" + P(1 - m.x - m.w)) + '"></span>';
         });
+        if (m.w < 1) html += '<span class="div-fuera" style="left:0;top:0;bottom:0;width:' + P(m.x) + '"></span><span class="div-fuera" style="right:0;top:0;bottom:0;width:' + P(m.x) + '"></span>';
+        if (m.h < 1) html += '<span class="div-fuera" style="left:0;right:0;top:0;height:' + P(m.y) + '"></span><span class="div-fuera" style="left:0;right:0;bottom:0;height:' + P(m.y) + '"></span>';
         capa.innerHTML = html;
       };
       v = new Visor(cont, {
@@ -1420,14 +1452,25 @@
           var g = c.getContext("2d");
           g.save();
           g.lineWidth = Math.max(1, c.width / 300);
-          lineasDivision(c.width, c.height, function(vertical, x) {
+          var mm = marcoDivision(c.width, c.height);
+          if (mm.w < 1 || mm.h < 1) {
+            g.fillStyle = "rgba(0,0,0,.45)";
+            if (mm.w < 1) {
+              g.fillRect(0, 0, mm.x * c.width, c.height);
+              g.fillRect((mm.x + mm.w) * c.width, 0, c.width, c.height);
+            } else {
+              g.fillRect(0, 0, c.width, mm.y * c.height);
+              g.fillRect(0, (mm.y + mm.h) * c.height, c.width, c.height);
+            }
+          }
+          lineasDivision(c.width, c.height, function(vertical, x, m) {
             g.beginPath();
             if (vertical) {
-              g.moveTo(x * c.width, 0);
-              g.lineTo(x * c.width, c.height);
+              g.moveTo(x * c.width, m.y * c.height);
+              g.lineTo(x * c.width, (m.y + m.h) * c.height);
             } else {
-              g.moveTo(0, x * c.height);
-              g.lineTo(c.width, x * c.height);
+              g.moveTo(m.x * c.width, x * c.height);
+              g.lineTo((m.x + m.w) * c.width, x * c.height);
             }
             g.strokeStyle = "rgba(0,0,0,.45)";
             g.lineWidth = Math.max(2, c.width / 200);
@@ -1476,13 +1519,14 @@
       cadaImagen("Dividiendo", function(f, i, av) {
         var fmt = U.formatoElegido("Formato", f), dig = String(total).length < 2 ? 2 : String(total).length;
         return IMMotor.bitmap(f).then(function(img) {
-          var W = img.width, Hh = img.height, out = [], cadena = Promise.resolve(), k = 0;
+          var mf = marcoDivision(img.width, img.height), X0 = Math.round(mf.x * img.width), Y0 = Math.round(mf.y * img.height);
+          var W = Math.round(mf.w * img.width), Hh = Math.round(mf.h * img.height), out = [], cadena = Promise.resolve(), k = 0;
           for (var fi = 0; fi < p[1]; fi++) for (var co = 0; co < p[0]; co++) (function(fi, co) {
             cadena = cadena.then(function() {
               var x0 = Math.round(co * W / p[0]), x1 = Math.round((co + 1) * W / p[0]), y0 = Math.round(fi * Hh / p[1]), y1 = Math.round((fi + 1) * Hh / p[1]);
               var n = ++k;
               av("Parte " + n + " de " + total + ".");
-              return createImageBitmap(img, x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).then(function(b) {
+              return createImageBitmap(img, X0 + x0, Y0 + y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).then(function(b) {
                 return codificar(b, [], {
                   formato: fmt,
                   calidad: 92

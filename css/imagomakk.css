@@ -969,6 +969,7 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .div-linea{position:absolute;background:rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .div-linea.v{top:0;bottom:0;width:1px;transform:translateX(-.5px)}
 .div-linea.h{left:0;right:0;height:1px;transform:translateY(-.5px)}
+.div-fuera{position:absolute;background:rgba(0,0,0,.45)}  
 .icono .ic-h{fill:var(--ic-hoja)}
 .icono .ic-m{fill:var(--ic-trazo);stroke:var(--ic-trazo)}
 .icono .ic-l{fill:none;stroke:var(--ic-trazo)}
