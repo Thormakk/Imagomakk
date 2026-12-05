@@ -1090,12 +1090,29 @@
       slug: h
     };
     return {
-      tipo: "portada"
+      tipo: "portada",
+      error: true
     };
+  }
+  var SIN_ANUNCIO_AQUI = {
+    "politica-de-privacidad": 1,
+    "terminos-y-condiciones": 1,
+    "codigo-abierto": 1,
+    escribinos: 1,
+    "sin-anuncios": 1
+  };
+  var ANUNCIO_INICIAL = document.documentElement.dataset.anuncio;
+  function marcarSinAnuncio() {
+    var d = document.documentElement;
+    d.classList.toggle("sin-anuncio-pagina", !!(ruta.error || ruta.tipo === "texto" && SIN_ANUNCIO_AQUI[ruta.slug]));
+    if (ruta.error) d.dataset.anuncio = "ninguno"; else if (!d.classList.contains("sin-anuncios")) {
+      if (ANUNCIO_INICIAL) d.dataset.anuncio = ANUNCIO_INICIAL; else delete d.dataset.anuncio;
+    }
   }
   function mostrar() {
     var anterior = ruta;
     ruta = leerRuta();
+    marcarSinAnuncio();
     Object.keys(vistas).forEach(function(k) {
       vistas[k].hidden = k !== ruta.tipo && !(enVentana && k === "texto");
     });
@@ -1177,7 +1194,7 @@
   var adsRenovar = false, adsProgramado = 0;
   function anunciosReales() {
     var d = document.documentElement;
-    return d.classList.contains("produccion") && !d.classList.contains("sin-anuncios") && !self.crossOriginIsolated;
+    return d.classList.contains("produccion") && !d.classList.contains("sin-anuncios") && !d.classList.contains("sin-anuncio-pagina") && !self.crossOriginIsolated;
   }
   function medidaAnuncio(caja) {
     var a = caja.parentElement;

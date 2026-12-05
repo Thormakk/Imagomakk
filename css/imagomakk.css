@@ -1178,3 +1178,19 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .sel-ubicado .sel-boton{min-height:0;padding:0 4px;font:inherit;color:inherit;background:transparent;border:0;border-radius:0}
 .sel-ubicado.sel-abierto .sel-boton{border-radius:0}
 @media (prefers-reduced-motion: reduce){.sel-boton,.sel-boton svg{transition:none}}
+.sin-anuncio-pagina .anuncio,.sin-anuncio-pagina .capa-anuncio,.sin-anuncio-pagina .texto-lado{display:none!important}
+.sin-anuncio-pagina .texto-cuerpo{grid-template-columns:minmax(0,760px)}
+.sin-anuncio-pagina .portada > .anuncio-franja + .cierre{margin-top:0}
+.h-opciones .anuncio{margin-top:46px}
+.anuncio-franja-herr,#trabajo[hidden] ~ #resultados:empty + .anuncio-franja-herr{margin-top:56px}
+.texto-cuerpo .anuncio-franja-herr{margin-top:56px}
+.portada > .anuncio-franja{padding-top:56px}
+@media (min-width:1024px){
+  [data-anuncio="columna"] .cuerpo{gap:56px}
+  [data-anuncio="columna"] .bloques,[data-anuncio="columna"] .cierre{margin-right:calc(160px + 56px)}
+  [data-anuncio="columna"] .zona.con-archivos,[data-anuncio="columna"] .sugeridas{max-width:min(760px,calc(100% - 2*(160px + 56px)))}
+}
+@media (max-width:1100px){.h-cuerpo,.texto-cuerpo{column-gap:56px}}
+@media not all and (hover:hover) and (pointer:fine){
+  .h-opciones,.texto-lado,[data-anuncio="columna"] .anuncio-columna{position:static!important}
+}
