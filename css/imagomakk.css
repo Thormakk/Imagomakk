@@ -1185,6 +1185,7 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .anuncio-franja-herr,#trabajo[hidden] ~ #resultados:empty + .anuncio-franja-herr{margin-top:56px}
 .texto-cuerpo .anuncio-franja-herr{margin-top:56px}
 .portada > .anuncio-franja{padding-top:56px}
+#trabajo.vacio{margin-top:0}
 @media (min-width:1024px){
   [data-anuncio="columna"] .cuerpo{gap:56px}
   [data-anuncio="columna"] .bloques,[data-anuncio="columna"] .cierre{margin-right:calc(160px + 56px)}
@@ -1194,3 +1195,5 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 @media not all and (hover:hover) and (pointer:fine){
   .h-opciones,.texto-lado,[data-anuncio="columna"] .anuncio-columna{position:static!important}
 }
+.visor-nota:empty{display:none}
+.doc-ayuda:has(~ .aj-hojas:empty){margin-bottom:0}

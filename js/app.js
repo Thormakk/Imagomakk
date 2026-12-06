@@ -1102,6 +1102,18 @@
     "sin-anuncios": 1
   };
   var ANUNCIO_INICIAL = document.documentElement.dataset.anuncio;
+  var obsTrabajo = window.ResizeObserver ? new ResizeObserver(function(es) {
+    es.forEach(function(x) {
+      x.target.classList.toggle("vacio", !x.target.offsetHeight);
+    });
+  }) : null;
+  function vigilarTrabajo() {
+    var t = document.getElementById("trabajo");
+    if (obsTrabajo && t && !t._vigilado) {
+      t._vigilado = 1;
+      obsTrabajo.observe(t);
+    }
+  }
   function marcarSinAnuncio() {
     var d = document.documentElement;
     d.classList.toggle("sin-anuncio-pagina", !!(ruta.error || ruta.tipo === "texto" && SIN_ANUNCIO_AQUI[ruta.slug]));
@@ -1130,6 +1142,7 @@
       document.title = "Imagomakk — Tus imágenes, resueltas en tu propio equipo";
     } else if (ruta.tipo === "herramienta") {
       pintarHerramienta(C.herramientas[ruta.slug]);
+      vigilarTrabajo();
       if (!enVentana) document.title = C.herramientas[ruta.slug].titulo + " — Imagomakk";
     } else {
       pintarTexto(ruta.slug);
