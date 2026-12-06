@@ -34,7 +34,7 @@
 <link as="font" crossorigin="" href="/fuentes/instrument-serif-latin-400-italic.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/fuentes/inter-latin-400-normal.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/fuentes/inter-latin-500-normal.woff2" rel="preload" type="font/woff2"/>
-<link href="/css/imagomakk.css?v=158" rel="stylesheet"/>
+<link href="/css/imagomakk.css?v=160" rel="stylesheet"/>
 <script>
 /* Tema antes de pintar (evita parpadeo). ?tema=tinta|papel */
 (function(){var d=document.documentElement;d.classList.add("js");setTimeout(function(){d.classList.add("armada")},4000);if(location.hostname==="imago.thormakk.dev")d.classList.add("produccion");try{if(localStorage.getItem("imagomakk-sin-anuncios")){d.classList.add("sin-anuncios");d.dataset.anuncio="ninguno"}}catch(e){}if(d.classList.contains("produccion")&&!d.classList.contains("sin-anuncios")&&!self.crossOriginIsolated){var a=document.createElement("script");a.async=true;a.crossOrigin="anonymous";a.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1961541553388127";document.head.appendChild(a)}var q=new URLSearchParams(location.search),t=q.get("tema");
@@ -133,7 +133,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <aside aria-label="广告" class="anuncio anuncio-franja"><div><b class="t728" data-medida="728 × 90"></b><b class="t468" data-medida="468 × 60"></b><small data-anuncio-carga=""></small></div></aside>
 </div></div>
 <div hidden="" id="vista-herramienta"></div>
-<div id="vista-texto"><div class="envoltura prerender"><h1>开源</h1><p>Imagomakk网站上的代码是公开的。任何人都可以阅读并确认我们的承诺：你的图片会在电脑上处理，不会被发送到任何地方。</p><p>代码：https://github.com/Thormakk/Imagomakk</p><h2 id="licencia-agpl-3-0">AGPL-3.0 许可证</h2><p>只要你的项目在同一许可下也是开源的，你可以免费使用、修改和发布代码。如果你将其作为在线服务提供，你也必须发布包含所有修改的代码。</p><h2 id="licencia-comercial">商业许可证</h2><p>如果你想在封闭产品中使用 Imagomakk 代码而不发布自己的代码，你需要商业许可。</p><p>申请方式：support@thormakk.dev</p><p>以下列出的库并非我们的，各自保留各自的许可。它们都允许在封闭产品中使用。HEIC（LGPL-3.0）和RAW（LGPL-2.1）照片库必须保持独立且可替换的文件，而视频库（MPL-2.0）则要求发布对其文件所做的任何更改；我们没有做任何更改。</p><h2 id="componentes-de-terceros">第三方组件</h2><ul><li>去除背景、模糊（背景）和证件照（背景）：我们自己的代码，采用ISNet模型（MIT;由X. Qin等人创建，授权Apache-2.0）；对于“仅限人员”，则使用MODNet模型（Apache-2.0）。</li><li>移除对象：LaMa模型（Apache-2.0）。</li><li>给照片上色：DDColor 模型（Apache-2.0）。</li><li>模糊人脸和证件照：Ultra-Light-Fast-Generic-Face-Detector（MIT）。</li><li>人工智能模型通过 ONNX Runtime Web（MIT）运行。</li><li>放大：UpscalerJS（MIT）和TensorFlow.js（Apache-2.0）。</li><li>从图像中提取文本（OCR）：Tesseract.js（Apache-2.0）。</li><li>图像编码器：jSquash（Apache-2.0）。</li><li>HEIC 照片：libheif-js（LGPL-3.0）。TIFF 照片：UTIF（MIT）。</li><li>相机RAW照片：LibRaw，libraw-wasm版本（LGPL-2.1或CDDL-1.0;libraw-wasm：ISC）。</li><li>图像转为SVG：ImageTracer（公有领域）。</li><li>GIF：gifenc（MIT）用于组装它们，gifuct-js（MIT）用于阅读。视频：Mediabunny（MPL-2.0）。ZIP：fflate（MIT）。</li><li>语言选择器标志：flag-icons（MIT）。</li><li>字体：Instrument Serif、Inter、Anton、Caveat 和 Permanent Marker（SIL 开放字体许可）。</li></ul></div></div>
+<div id="vista-texto"><div class="envoltura prerender"><h1>开源</h1><p>Imagomakk网站上的代码是公开的。任何人都可以阅读并确认我们的承诺：你的图片会在电脑上处理，不会被发送到任何地方。</p><p>代码：https://github.com/Thormakk/Imagomakk</p><h2 id="licencia-agpl-3-0">AGPL-3.0 许可证</h2><p>只要你的项目在同一许可下也是开源的，你可以免费使用、修改和发布代码。如果你将其作为在线服务提供，你也必须发布包含所有修改的代码。</p><h2 id="licencia-comercial">商业许可证</h2><p>如果你想在封闭产品中使用 Imagomakk 代码而不发布自己的代码，你需要商业许可。</p><p>申请方式：support@thormakk.dev</p><p>以下列出的库并非我们的，各自保留各自的许可。它们都允许在封闭产品中使用。HEIC（LGPL-3.0）和RAW（LGPL-2.1）照片库必须保持独立且可替换的文件，而视频库（MPL-2.0）则要求发布对其文件所做的任何更改；我们没有做任何更改。</p><h2 id="componentes-de-terceros">第三方组件</h2><ul><li>去除背景、模糊（背景）和证件照（背景）：我们自己的代码，采用ISNet模型（MIT;由X. Qin等人创建，授权Apache-2.0）；对于“仅限人员”，则使用MODNet模型（Apache-2.0）。</li><li>移除对象：LaMa模型（Apache-2.0）。</li><li>给照片上色：DDColor 模型（Apache-2.0）。</li><li>模糊人脸和证件照：Ultra-Light-Fast-Generic-Face-Detector（MIT）。</li><li>人工智能模型通过 ONNX Runtime Web（MIT）运行。</li><li>放大：UpscalerJS（MIT）和TensorFlow.js（Apache-2.0）。</li><li>从图像中提取文本（OCR）：Tesseract.js（Apache-2.0）。</li><li>图像编码器：jSquash（Apache-2.0）。</li><li>PNG 减色：image-q（MIT）。</li><li>HEIC 照片：libheif-js（LGPL-3.0）。TIFF 照片：UTIF（MIT）。</li><li>相机RAW照片：LibRaw，libraw-wasm版本（LGPL-2.1或CDDL-1.0;libraw-wasm：ISC）。</li><li>图像转为SVG：ImageTracer（公有领域）。</li><li>GIF：gifenc（MIT）用于组装它们，gifuct-js（MIT）用于阅读。视频：Mediabunny（MPL-2.0）。ZIP：fflate（MIT）。</li><li>语言选择器标志：flag-icons（MIT）。</li><li>字体：Instrument Serif、Inter、Anton、Caveat 和 Permanent Marker（SIL 开放字体许可）。</li></ul></div></div>
 </main>
 <footer class="pie">
 <div class="envoltura columnas">
@@ -147,16 +147,16 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <span class="otras">Thormakk 的其他应用: <a data-no-traducir="" href="https://folio.thormakk.dev/zh/">Foliomakk</a> · <a data-no-traducir="" href="https://keyarmor.thormakk.dev/">KeyArmor</a> · <a data-no-traducir="" href="https://keyarmordocs.thormakk.dev/">KeyArmor Docs</a></span>
 </div></div>
 </footer>
-<script src="/js/i18n/rutas.js?v=158"></script><script src="/js/i18n/zh.js?v=158"></script><script src="/js/i18n.js?v=158"></script>
-<script src="/js/contenido.js?v=158"></script>
+<script src="/js/i18n/rutas.js?v=160"></script><script src="/js/i18n/zh.js?v=160"></script><script src="/js/i18n.js?v=160"></script>
+<script src="/js/contenido.js?v=160"></script>
 <script src="/vendor/fflate.min.js"></script>
-<script src="/js/motor.js?v=158"></script>
-<script src="/js/herramientas.js?v=158"></script>
-<script src="/js/sobre-foto.js?v=158"></script>
-<script src="/js/herramientas2.js?v=158"></script>
-<script src="/js/hojas.js?v=158"></script>
-<script src="/js/app.js?v=158"></script>
-<script src="/js/pasos.js?v=158"></script>
-<script src="/js/secuencias.js?v=158"></script>
+<script src="/js/motor.js?v=160"></script>
+<script src="/js/herramientas.js?v=160"></script>
+<script src="/js/sobre-foto.js?v=160"></script>
+<script src="/js/herramientas2.js?v=160"></script>
+<script src="/js/hojas.js?v=160"></script>
+<script src="/js/app.js?v=160"></script>
+<script src="/js/pasos.js?v=160"></script>
+<script src="/js/secuencias.js?v=160"></script>
 </body>
 </html>

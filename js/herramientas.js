@@ -19,6 +19,51 @@
   function base(n) {
     return n.replace(/\.[^.]+$/, "");
   }
+  function esJpeg(f) {
+    return /^image\/jpe?g$/i.test(f.type || "") || /\.(jpe?g|jfif|jpe)$/i.test(f.name || "");
+  }
+  function conExif(orig, nuevo) {
+    return Promise.all([ orig.arrayBuffer(), nuevo.arrayBuffer() ]).then(function(ab) {
+      var a = new Uint8Array(ab[0]), b = new Uint8Array(ab[1]), exif = null, i = 2;
+      if (!(a[0] === 255 && a[1] === 216 && b[0] === 255 && b[1] === 216)) return nuevo;
+      while (i + 4 <= a.length && a[i] === 255) {
+        var m = a[i + 1];
+        if (m === 218 || m === 217) break;
+        var largo = a[i + 2] << 8 | a[i + 3];
+        if (m === 225 && a[i + 4] === 69 && a[i + 5] === 120 && a[i + 6] === 105 && a[i + 7] === 102) {
+          exif = a.slice(i, i + 2 + largo);
+          break;
+        }
+        i += 2 + largo;
+      }
+      if (!exif) return nuevo;
+      try {
+        var t = 10, le = exif[t] === 73, u16 = function(p) {
+          return le ? exif[p] | exif[p + 1] << 8 : exif[p] << 8 | exif[p + 1];
+        }, u32 = function(p) {
+          return le ? (exif[p] | exif[p + 1] << 8 | exif[p + 2] << 16 | exif[p + 3] << 24) >>> 0 : (exif[p] << 24 | exif[p + 1] << 16 | exif[p + 2] << 8 | exif[p + 3]) >>> 0;
+        };
+        var ifd = t + u32(t + 4), n = u16(ifd);
+        for (var e = 0; e < n; e++) {
+          var p = ifd + 2 + e * 12;
+          if (u16(p) === 274) {
+            if (le) {
+              exif[p + 8] = 1;
+              exif[p + 9] = 0;
+            } else {
+              exif[p + 8] = 0;
+              exif[p + 9] = 1;
+            }
+          }
+        }
+      } catch (x) {}
+      var j = 2;
+      if (b[2] === 255 && b[3] === 224) j = 4 + (b[4] << 8 | b[5]);
+      return new Blob([ b.subarray(0, j), exif, b.subarray(j) ], {
+        type: "image/jpeg"
+      });
+    });
+  }
   function sinDatos(f) {
     return f.arrayBuffer().then(function(ab) {
       var b = new Uint8Array(ab), partes = [];
@@ -1093,6 +1138,10 @@
       return x === fs[0];
     }) && fs[0] !== "?" ? fs[0] : null;
   }
+  function soloTerminacion() {
+    var h = ((window.IMAGOMAKK || {}).herramientas || {})[IM.ruta().slug];
+    return !!(h && h.renombrar);
+  }
   H["convertir-imagen"] = {
     opcion: function(rotulo, valor, ui) {
       if (rotulo !== "Convertir a") return null;
@@ -1102,7 +1151,7 @@
       new Visor(cont, {});
       var repuesto = null, puesto = null;
       var actualizar = function() {
-        var comun = formatoComun(), nota = $("#nota-formato"), antes = IM.opcion("Convertir a");
+        var ren = soloTerminacion(), comun = ren ? null : formatoComun(), nota = $("#nota-formato"), antes = IM.opcion("Convertir a");
         if (puesto && antes !== puesto) {
           repuesto = null;
           puesto = null;
@@ -1122,8 +1171,11 @@
         }
         var f = (IM.opcion("Convertir a") || "").toLowerCase();
         IM.botonTexto("Convertir a " + (IM.opcion("Convertir a") || "JPG"));
-        IM.mostrarOpcion("Calidad", f !== "png");
-        IM.mostrarOpcion("Fondo de las partes transparentes", f === "jpg");
+        var todasJpeg = ren && IM.archivos().length > 0 && IM.archivos().every(function(a) {
+          return esJpeg(a.file);
+        });
+        IM.mostrarOpcion("Calidad", f !== "png" && !todasJpeg);
+        IM.mostrarOpcion("Fondo de las partes transparentes", f === "jpg" && !todasJpeg);
       };
       IM.alCambiarOpcion(actualizar);
       IM.alCambiarArchivos(actualizar);
@@ -1132,6 +1184,12 @@
     procesar: function() {
       var fmt = (IM.opcion("Convertir a") || "JPG").toLowerCase(), cal = CALIDAD[IM.opcion("Calidad")] || 88, fondo = /Negro/.test(IM.opcion("Fondo de las partes transparentes") || "") ? "#000000" : "#ffffff";
       cadaImagen("Convirtiendo", function(f) {
+        if (soloTerminacion() && fmt === "jpg" && esJpeg(f)) return Promise.resolve({
+          nombre: base(f.name) + ".jpg",
+          blob: new Blob([ f ], {
+            type: "image/jpeg"
+          })
+        });
         if ((f.name.match(/\.(\w+)$/) || [ , "" ])[1].toLowerCase().replace("jpeg", "jpg") === EXT[fmt]) return Promise.resolve({
           nombre: f.name,
           blob: f,
@@ -1459,19 +1517,25 @@
         var peso = /peso/.test(IM.opcion("Cómo") || "");
         mostrarSi($("#campo-kb"), peso);
         IM.mostrarOpcion("Calidad", !peso);
+        var fo = (IM.opcion("Formato") || "").toLowerCase();
+        IM.mostrarOpcion("Datos de la foto", (/igual/.test(fo) || fo === "jpg") && IM.archivos().some(function(a) {
+          return esJpeg(a.file);
+        }));
       };
       IM.alCambiarOpcion(act);
+      IM.alCambiarArchivos(act);
       act();
     },
     procesar: function() {
-      var peso = /peso/.test(IM.opcion("Cómo") || ""), kb = num($("#campo-kb input").value), cal = CALIDAD[IM.opcion("Calidad")] || 75;
+      var peso = /peso/.test(IM.opcion("Cómo") || ""), kb = num($("#campo-kb input").value), cal = CALIDAD[IM.opcion("Calidad")] || 75, conservar = /conservar/i.test(IM.opcion("Datos de la foto") || "");
       if (peso && !(kb >= 5)) {
         IM.aviso("Escribí el peso máximo en KB (5 o más).");
         return;
       }
       cadaImagen("Comprimiendo", function(f) {
         var fmt = formatoElegido("Formato", f);
-        if (peso && fmt === IMMotor.formatoOriginal(f) && !IMMotor.formatoRaro(f) && f.size <= kb * 1024) return sinDatos(f).then(function(limpia) {
+        var guardaExif = conservar && fmt === "jpg" && esJpeg(f);
+        if (peso && fmt === IMMotor.formatoOriginal(f) && !IMMotor.formatoRaro(f) && f.size <= kb * 1024) return (guardaExif ? Promise.resolve(f) : sinDatos(f)).then(function(limpia) {
           limpia = limpia || f;
           return {
             nombre: base(f.name) + "-comprimida." + fmt,
@@ -1480,16 +1544,23 @@
           };
         });
         return IMMotor.fuente(f).then(function(src) {
+          var col = fmt === "png" ? {
+            88: 256,
+            75: 128,
+            58: 64
+          }[cal] || 256 : 0;
           return codificar(src, [], peso ? {
             formato: fmt,
-            maxBytes: kb * 1024
+            maxBytes: kb * 1024,
+            colores: col
           } : {
             formato: fmt,
-            calidad: cal
+            calidad: cal,
+            colores: col
           }, src instanceof ImageBitmap ? [ src ] : []);
         }).then(function(r) {
           var mismo = fmt === IMMotor.formatoOriginal(f) && !IMMotor.formatoRaro(f);
-          if (!peso && mismo && r.blob.size >= f.size) return sinDatos(f).then(function(limpia) {
+          if (!peso && mismo && r.blob.size >= f.size) return (guardaExif ? Promise.resolve(f) : sinDatos(f)).then(function(limpia) {
             if (!limpia) limpia = r.blob;
             return {
               nombre: base(f.name) + "-comprimida." + fmt,
@@ -1497,12 +1568,19 @@
               nota: "Ya estaba comprimida: queda igual (" + IM.peso(limpia.size) + ")."
             };
           });
-          var ahorro = Math.round((1 - r.blob.size / f.size) * 100);
-          return {
-            nombre: base(f.name) + "-comprimida." + fmt,
-            blob: r.blob,
-            nota: "Pesaba " + IM.peso(f.size) + " · ahora " + IM.peso(r.blob.size) + (ahorro > 0 ? " (−" + ahorro + " %)" : "") + (r.ancho !== r.ancho0 ? " · " + r.ancho + " × " + r.alto + " px" : "") + "."
-          };
+          if (guardaExif) return conExif(f, r.blob).then(function(b) {
+            r.blob = b;
+            return fin();
+          });
+          return fin();
+          function fin() {
+            var ahorro = Math.round((1 - r.blob.size / f.size) * 100);
+            return {
+              nombre: base(f.name) + "-comprimida." + fmt,
+              blob: r.blob,
+              nota: "Pesaba " + IM.peso(f.size) + " · ahora " + IM.peso(r.blob.size) + (ahorro > 0 ? " (−" + ahorro + " %)" : "") + (r.ancho !== r.ancho0 ? " · " + r.ancho + " × " + r.alto + " px" : "") + "."
+            };
+          }
         });
       }, {
         nombreZip: "comprimidas.zip"

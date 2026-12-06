@@ -34,7 +34,7 @@
 <link as="font" crossorigin="" href="/fuentes/instrument-serif-latin-400-italic.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/fuentes/inter-latin-400-normal.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/fuentes/inter-latin-500-normal.woff2" rel="preload" type="font/woff2"/>
-<link href="/css/imagomakk.css?v=158" rel="stylesheet"/>
+<link href="/css/imagomakk.css?v=160" rel="stylesheet"/>
 <script>
 /* Tema antes de pintar (evita parpadeo). ?tema=tinta|papel */
 (function(){var d=document.documentElement;d.classList.add("js");setTimeout(function(){d.classList.add("armada")},4000);if(location.hostname==="imago.thormakk.dev")d.classList.add("produccion");try{if(localStorage.getItem("imagomakk-sin-anuncios")){d.classList.add("sin-anuncios");d.dataset.anuncio="ninguno"}}catch(e){}if(d.classList.contains("produccion")&&!d.classList.contains("sin-anuncios")&&!self.crossOriginIsolated){var a=document.createElement("script");a.async=true;a.crossOrigin="anonymous";a.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1961541553388127";document.head.appendChild(a)}var q=new URLSearchParams(location.search),t=q.get("tema");
@@ -133,7 +133,7 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <aside aria-label="विज्ञापन" class="anuncio anuncio-franja"><div><b class="t728" data-medida="728 × 90"></b><b class="t468" data-medida="468 × 60"></b><small data-anuncio-carga=""></small></div></aside>
 </div></div>
 <div hidden="" id="vista-herramienta"></div>
-<div id="vista-texto"><div class="envoltura prerender"><h1>ओपन सोर्स</h1><p>Imagomakk वेबसाइट पर कोड खुला है। कोई भी इसे पढ़ सकता है और देख सकता है कि हम क्या वादा करते हैं: कि आपकी छवियां आपके कंप्यूटर पर प्रोसेस की जाती हैं और कहीं नहीं भेजी जाती हैं।</p><p>कोड: https://github.com/Thormakk/Imagomakk</p><h2 id="licencia-agpl-3-0">AGPL-3.0 लाइसेंस</h2><p>आप कोड का उपयोग, संशोधन और प्रकाशन मुफ्त में कर सकते हैं, बशर्ते आपका प्रोजेक्ट भी उसी लाइसेंस के तहत ओपन सोर्स हो। यदि आप इसे ऑनलाइन सेवा के रूप में प्रदान करते हैं, तो आपको कोड को भी प्रकाशित करना होगा, अपने सभी परिवर्तनों के साथ।</p><h2 id="licencia-comercial">व्यावसायिक लाइसेंस</h2><p>यदि आप अपना कोड प्रकाशित किए बिना बंद उत्पाद में Imagomakk कोड का उपयोग करना चाहते हैं, तो आपको एक व्यावसायिक लाइसेंस की आवश्यकता होती है।</p><p>माँगने के लिए: support@thormakk.dev</p><p>नीचे सूचीबद्ध लाइब्रेरी हमारी नहीं हैं और अपनी खुद की लाइसेंस रखती हैं। सभी बंद उत्पाद में उपयोग की अनुमति देती हैं। HEIC (LGPL-3.0) और RAW (LGPL-2.1) फोटो लाइब्रेरी अलग-अलग, बदलने योग्य फाइलें ही रहनी चाहिए, और वीडियो लाइब्रेरी (MPL-2.0) को अपनी फाइलों में किए गए किसी भी बदलाव को प्रकाशित करना आवश्यक है; हमने कोई बदलाव नहीं किया।</p><h2 id="componentes-de-terceros">तृतीय-पक्ष घटक</h2><ul><li>बैकग्राउंड हटाएँ, धुंधला करें (बैकग्राउंड) और पासपोर्ट फ़ोटो (बैकग्राउंड): हमारा अपना कोड, ISNet मॉडल के साथ (MIT; X. Qin आदि द्वारा बनाया गया, लाइसेंस प्राप्त Apache-2.0); "केवल लोगों के लिए" MODNet मॉडल (Apache-2.0)।</li><li>ऑब्जेक्ट्स हटाएं: LaMa मॉडल (Apache-2.0)।</li><li>फोटो को रंगीन बनाएं: DDColor मॉडल (Apache-2.0)।</li><li>चेहरे धुंधले करें और पासपोर्ट फ़ोटो: Ultra-Light-Fast-Generic-Face-Detector (MIT)।</li><li>कृत्रिम बुद्धिमत्ता मॉडल ONNX Runtime Web (MIT) के साथ चलते हैं।</li><li>बड़ा करें: UpscalerJS (MIT) और TensorFlow.js (Apache-2.0)।</li><li>छवि से टेक्स्ट निकालें (OCR): Tesseract.js (Apache-2.0)।</li><li>इमेज एन्कोडर: jSquash (Apache-2.0)।</li><li>HEIC फोटो: libheif-js (LGPL-3.0)। TIFF फोटो: UTIF (MIT)।</li><li>कैमरा RAW फोटो: LibRaw, libraw-wasm संस्करण में (LGPL-2.1 या CDDL-1.0; libraw-wasm: ISC)।</li><li>इमेज से SVG: ImageTracer (सार्वजनिक डोमेन)।</li><li>GIF: उन्हें जोड़ने के लिए gifenc (MIT) और पढ़ने के लिए gifuct-js (MIT)। वीडियो: Mediabunny (MPL-2.0)। ZIP: fflate (MIT)।</li><li>भाषा चयन के झंडे: flag-icons (MIT)।</li><li>फ़ॉन्ट: Instrument Serif, Inter, Anton, Caveat और Permanent Marker (SIL Open Font License)।</li></ul></div></div>
+<div id="vista-texto"><div class="envoltura prerender"><h1>ओपन सोर्स</h1><p>Imagomakk वेबसाइट पर कोड खुला है। कोई भी इसे पढ़ सकता है और देख सकता है कि हम क्या वादा करते हैं: कि आपकी छवियां आपके कंप्यूटर पर प्रोसेस की जाती हैं और कहीं नहीं भेजी जाती हैं।</p><p>कोड: https://github.com/Thormakk/Imagomakk</p><h2 id="licencia-agpl-3-0">AGPL-3.0 लाइसेंस</h2><p>आप कोड का उपयोग, संशोधन और प्रकाशन मुफ्त में कर सकते हैं, बशर्ते आपका प्रोजेक्ट भी उसी लाइसेंस के तहत ओपन सोर्स हो। यदि आप इसे ऑनलाइन सेवा के रूप में प्रदान करते हैं, तो आपको कोड को भी प्रकाशित करना होगा, अपने सभी परिवर्तनों के साथ।</p><h2 id="licencia-comercial">व्यावसायिक लाइसेंस</h2><p>यदि आप अपना कोड प्रकाशित किए बिना बंद उत्पाद में Imagomakk कोड का उपयोग करना चाहते हैं, तो आपको एक व्यावसायिक लाइसेंस की आवश्यकता होती है।</p><p>माँगने के लिए: support@thormakk.dev</p><p>नीचे सूचीबद्ध लाइब्रेरी हमारी नहीं हैं और अपनी खुद की लाइसेंस रखती हैं। सभी बंद उत्पाद में उपयोग की अनुमति देती हैं। HEIC (LGPL-3.0) और RAW (LGPL-2.1) फोटो लाइब्रेरी अलग-अलग, बदलने योग्य फाइलें ही रहनी चाहिए, और वीडियो लाइब्रेरी (MPL-2.0) को अपनी फाइलों में किए गए किसी भी बदलाव को प्रकाशित करना आवश्यक है; हमने कोई बदलाव नहीं किया।</p><h2 id="componentes-de-terceros">तृतीय-पक्ष घटक</h2><ul><li>बैकग्राउंड हटाएँ, धुंधला करें (बैकग्राउंड) और पासपोर्ट फ़ोटो (बैकग्राउंड): हमारा अपना कोड, ISNet मॉडल के साथ (MIT; X. Qin आदि द्वारा बनाया गया, लाइसेंस प्राप्त Apache-2.0); "केवल लोगों के लिए" MODNet मॉडल (Apache-2.0)।</li><li>ऑब्जेक्ट्स हटाएं: LaMa मॉडल (Apache-2.0)।</li><li>फोटो को रंगीन बनाएं: DDColor मॉडल (Apache-2.0)।</li><li>चेहरे धुंधले करें और पासपोर्ट फ़ोटो: Ultra-Light-Fast-Generic-Face-Detector (MIT)।</li><li>कृत्रिम बुद्धिमत्ता मॉडल ONNX Runtime Web (MIT) के साथ चलते हैं।</li><li>बड़ा करें: UpscalerJS (MIT) और TensorFlow.js (Apache-2.0)।</li><li>छवि से टेक्स्ट निकालें (OCR): Tesseract.js (Apache-2.0)।</li><li>इमेज एन्कोडर: jSquash (Apache-2.0)।</li><li>PNG रंग घटाना: image-q (MIT)।</li><li>HEIC फोटो: libheif-js (LGPL-3.0)। TIFF फोटो: UTIF (MIT)।</li><li>कैमरा RAW फोटो: LibRaw, libraw-wasm संस्करण में (LGPL-2.1 या CDDL-1.0; libraw-wasm: ISC)।</li><li>इमेज से SVG: ImageTracer (सार्वजनिक डोमेन)।</li><li>GIF: उन्हें जोड़ने के लिए gifenc (MIT) और पढ़ने के लिए gifuct-js (MIT)। वीडियो: Mediabunny (MPL-2.0)। ZIP: fflate (MIT)।</li><li>भाषा चयन के झंडे: flag-icons (MIT)।</li><li>फ़ॉन्ट: Instrument Serif, Inter, Anton, Caveat और Permanent Marker (SIL Open Font License)।</li></ul></div></div>
 </main>
 <footer class="pie">
 <div class="envoltura columnas">
@@ -147,16 +147,16 @@ if(t==="tinta"||t==="papel")d.dataset.tema=t;})();
 <span class="otras">Thormakk की ओर से यह भी: <a data-no-traducir="" href="https://folio.thormakk.dev/hi/">Foliomakk</a> · <a data-no-traducir="" href="https://keyarmor.thormakk.dev/">KeyArmor</a> · <a data-no-traducir="" href="https://keyarmordocs.thormakk.dev/">KeyArmor Docs</a></span>
 </div></div>
 </footer>
-<script src="/js/i18n/rutas.js?v=158"></script><script src="/js/i18n/hi.js?v=158"></script><script src="/js/i18n.js?v=158"></script>
-<script src="/js/contenido.js?v=158"></script>
+<script src="/js/i18n/rutas.js?v=160"></script><script src="/js/i18n/hi.js?v=160"></script><script src="/js/i18n.js?v=160"></script>
+<script src="/js/contenido.js?v=160"></script>
 <script src="/vendor/fflate.min.js"></script>
-<script src="/js/motor.js?v=158"></script>
-<script src="/js/herramientas.js?v=158"></script>
-<script src="/js/sobre-foto.js?v=158"></script>
-<script src="/js/herramientas2.js?v=158"></script>
-<script src="/js/hojas.js?v=158"></script>
-<script src="/js/app.js?v=158"></script>
-<script src="/js/pasos.js?v=158"></script>
-<script src="/js/secuencias.js?v=158"></script>
+<script src="/js/motor.js?v=160"></script>
+<script src="/js/herramientas.js?v=160"></script>
+<script src="/js/sobre-foto.js?v=160"></script>
+<script src="/js/herramientas2.js?v=160"></script>
+<script src="/js/hojas.js?v=160"></script>
+<script src="/js/app.js?v=160"></script>
+<script src="/js/pasos.js?v=160"></script>
+<script src="/js/secuencias.js?v=160"></script>
 </body>
 </html>
