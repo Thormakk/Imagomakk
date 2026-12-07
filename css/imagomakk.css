@@ -1210,3 +1210,9 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .arriba > .desp-lista{top:auto;bottom:100%;border-top:1px solid var(--linea2);border-bottom:0;border-radius:6px 6px 0 0;transform-origin:bottom center;box-shadow:0 -14px 28px rgba(0,0,0,.16);clip-path:inset(-40px -40px 0 -40px round 6px 6px 0 0)}
 .arriba > .desp-lista.entrando,.arriba > .desp-lista.saliendo{clip-path:inset(100% 0 0 0 round 6px 6px 0 0)}
 .desp-lista{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--linea2) transparent}
+.h-opciones{position:relative;top:auto;align-self:stretch}
+.h-opciones .anuncio-herr{position:sticky;top:calc(var(--cab-of,0px) + 24px);transition:top .3s ease}
+body.sec-ventana .h-opciones .anuncio-herr{top:16px}
+@media (max-width:779px){.h-opciones .anuncio-herr{position:static}}
+@media not all and (hover:hover) and (pointer:fine){.h-opciones .anuncio-herr{position:static!important}}
+@media (prefers-reduced-motion:reduce){.h-opciones .anuncio-herr{transition:none}}

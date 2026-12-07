@@ -932,7 +932,7 @@
     }
     function taparia() {
       var h = cab.offsetHeight, vh = window.innerHeight, tapa = false;
-      $$(".h-opciones, .texto-lado, .mk-hoja, .anuncio-columna").forEach(function(el) {
+      $$(".h-opciones, .h-opciones .anuncio-herr, .texto-lado, .mk-hoja, .anuncio-columna").forEach(function(el) {
         if (tapa || !el.offsetParent || getComputedStyle(el).position !== "sticky") return;
         var r = el.getBoundingClientRect();
         if (r.bottom <= 0 || r.top >= vh) return;
