@@ -613,7 +613,9 @@
       var sel = $$('li[aria-selected="true"]', d).map(function(li) {
         return IM_ES(li);
       });
-      return sel.length === 0 ? "Ninguno" : sel.length <= 2 ? sel.join(", ") : sel.length + " idiomas";
+      return sel.length === 0 ? "Ninguno" : sel.length <= 2 ? sel.map(function(x) {
+        return window.TR ? TR(x) : x;
+      }).join(", ") : sel.length + " idiomas";
     }
   };
   var H = window.IMHerramientas;
@@ -623,9 +625,32 @@
       return elegidos.indexOf(it) >= 0;
     });
     return '<div class="desp" data-multi="1" data-valor-propio="1"><button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + '</span> <span class="desp-valor">' + esc(sel.length <= 2 ? sel.join(", ") : sel.length + " idiomas") + "</span></span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul class="desp-lista" id="' + id + '" role="listbox" aria-multiselectable="true" aria-label="' + esc(rotulo) + '" hidden>' + items.map(function(it) {
-      return '<li role="option" tabindex="-1" aria-selected="' + (elegidos.indexOf(it) >= 0) + '">' + esc(it) + "</li>";
+      var b = BANDERA_IDIOMA[it];
+      return '<li role="option" tabindex="-1" aria-selected="' + (elegidos.indexOf(it) >= 0) + '" data-es="' + esc(it) + '">' + (b ? '<img class="li-bandera" src="/img/' + b + '.svg" alt="" width="20" height="20" loading="lazy">' : "") + esc(it) + "</li>";
     }).join("") + "</ul></div>";
   }
+  var BANDERA_IDIOMA = {
+    "Español": "banderas/es",
+    "Inglés": "banderas/en",
+    "Portugués": "banderas/pt",
+    "Francés": "banderas/fr",
+    Italiano: "banderas/it",
+    "Alemán": "banderas/de",
+    "Catalán": "paises/es-ct",
+    "Neerlandés": "banderas/nl",
+    Polaco: "banderas/pl",
+    Rumano: "paises/ro",
+    Ruso: "banderas/ru",
+    Ucraniano: "banderas/uk",
+    Griego: "paises/gr",
+    "Árabe": "paises/arab",
+    Hebreo: "paises/il",
+    Hindi: "banderas/hi",
+    "Chino simplificado": "banderas/zh",
+    "Chino tradicional": "paises/tw",
+    "Japonés": "banderas/ja",
+    Coreano: "banderas/ko"
+  };
   function opcionColor(rotulo, valor, ui) {
     if (rotulo !== "Fondo") return null;
     var items = valor.replace(/\.$/, "").split(" · ");

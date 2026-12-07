@@ -830,6 +830,10 @@
     panel.hidden = false;
     botonHerr.setAttribute("aria-expanded", "true");
     expandir(panel);
+    if (window.scrollY > 0) window.scrollTo({
+      top: 0,
+      behavior: QUIETO ? "auto" : "smooth"
+    });
   }
   function cerrarPanel() {
     if (panel.hidden || panel.dataset.cerrando) return;
@@ -1002,7 +1006,15 @@
   })();
   panel.addEventListener("click", function(e) {
     var a = e.target.closest(".herr");
-    if (a && !a.dataset.motivo) cerrarPanel();
+    if (!a || a.dataset.motivo) return;
+    var otraPagina = !VISTA && !ESCRITORIO && !usando && !a.classList.contains("actual") && !e.defaultPrevented && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
+    if (otraPagina) {
+      try {
+        if (!QUIETO) sessionStorage.setItem("imagomakk-menu", "1");
+      } catch (x) {}
+      return;
+    }
+    cerrarPanel();
   });
   document.addEventListener("click", function(e) {
     if (e.target.closest("[data-abrir-herr]")) {
@@ -4031,6 +4043,15 @@
   }
   mostrar();
   primeraCarga = false;
+  if (document.documentElement.classList.contains("menu-viene")) {
+    panel.hidden = false;
+    botonHerr.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.remove("menu-viene");
+    requestAnimationFrame(function() {
+      var fin = window.IMAGOMAKK_VT;
+      if (fin && fin.then) fin.then(cerrarPanel, cerrarPanel); else setTimeout(cerrarPanel, 60);
+    });
+  }
   document.documentElement.classList.add("armada");
   recibirEntrega();
   confirmarClave();
