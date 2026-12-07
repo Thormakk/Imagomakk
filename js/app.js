@@ -932,7 +932,7 @@
     }
     function taparia() {
       var h = cab.offsetHeight, vh = window.innerHeight, tapa = false;
-      $$(".h-opciones, .h-opciones .anuncio-herr, .texto-lado, .mk-hoja, .anuncio-columna").forEach(function(el) {
+      $$(".h-opciones, .texto-lado, .mk-hoja, .anuncio-columna").forEach(function(el) {
         if (tapa || !el.offsetParent || getComputedStyle(el).position !== "sticky") return;
         var r = el.getBoundingClientRect();
         if (r.bottom <= 0 || r.top >= vh) return;
@@ -1900,36 +1900,10 @@
     ul.style.visibility = vis;
     return h;
   }
-  function tapariaAnuncio(boton, ul) {
-    var h = altoLista(ul), r = boton.getBoundingClientRect(), top = r.bottom + 4, bot = top + h;
-    return $$('.anuncio, [aria-label="Publicidad"]').some(function(an) {
-      if (!an.offsetParent) return false;
-      var q = an.getBoundingClientRect();
-      return q.width > 0 && q.left < r.right && q.right > r.left && q.top < bot && q.bottom > top;
-    });
-  }
-  var empujado = null, ESPACIO_BARRA = 14, MARGEN_ABAJO = 14;
+  var empujado = null, ESPACIO_BARRA = 14, MARGEN_ABAJO = 14, AIRE_ANUNCIO = 8;
   function techoBarra() {
     var cab = $(".cabecera"), rc = cab ? cab.getBoundingClientRect() : null;
     return (rc && rc.bottom > 0 ? rc.bottom : 0) + ESPACIO_BARRA;
-  }
-  function empujarSiHaceFalta(d, b, ul) {
-    var bloque = d.closest(".h-opciones");
-    var h = altoLista(ul), rb = b.getBoundingClientRect(), techo = techoBarra();
-    var falta = techo - (rb.top - 4 - h);
-    var tope = Math.max(0, window.innerHeight - MARGEN_ABAJO - rb.bottom);
-    var baja = bloque ? Math.min(Math.max(falta, 0), tope) : 0;
-    if (baja > 0) {
-      bloque.style.transition = "transform " + DUR + "ms " + RESORTE;
-      bloque.style.transform = "translateY(" + Math.ceil(baja) + "px)";
-      empujado = bloque;
-    }
-    var lugar = rb.top + Math.ceil(baja) - 4 - techo;
-    if (h > lugar) ul.style.maxHeight = Math.max(120, Math.floor(lugar)) + "px";
-  }
-  function acortarHaciaAbajo(b, ul) {
-    var lugar = window.innerHeight - MARGEN_ABAJO - b.getBoundingClientRect().bottom;
-    if (altoLista(ul) > lugar) ul.style.maxHeight = Math.max(120, Math.floor(lugar)) + "px";
   }
   function soltarEmpuje() {
     if (empujado) {
@@ -1940,8 +1914,43 @@
   function orientarLista(caja, b, ul) {
     soltarEmpuje();
     ul.style.maxHeight = "";
-    caja.classList.toggle("arriba", tapariaAnuncio(b, ul) || altoLista(ul) > window.innerHeight - MARGEN_ABAJO - b.getBoundingClientRect().bottom - 4);
-    if (caja.classList.contains("arriba")) empujarSiHaceFalta(caja, b, ul); else acortarHaciaAbajo(b, ul);
+    if (caja.classList.contains("desp")) ul.classList.toggle("ancha", $$("li", ul).length > 12);
+    var vh = window.innerHeight, r = b.getBoundingClientRect(), h = altoLista(ul);
+    var der = r.right, izq = ul.classList.contains("ancha") ? Math.max(0, der - Math.min(740, document.documentElement.clientWidth - 32)) : r.left;
+    var bloque = caja.closest(".h-opciones");
+    var piso = vh - MARGEN_ABAJO, techo = techoBarra();
+    $$('.anuncio, [aria-label="Publicidad"]').forEach(function(an) {
+      if (!an.offsetParent) return;
+      var q = an.getBoundingClientRect();
+      if (!(q.width > 0 && q.height > 0 && q.left < der && q.right > izq)) return;
+      if (q.top >= r.top) piso = Math.min(piso, q.top - AIRE_ANUNCIO); else if (!(bloque && bloque.contains(an))) techo = Math.max(techo, q.bottom + AIRE_ANUNCIO);
+    });
+    var abajo = piso - r.bottom, arriba = r.top - techo;
+    var tope = 0;
+    if (bloque) {
+      var pa = bloque.parentNode, pr = pa.getBoundingClientRect(), pcs = getComputedStyle(pa);
+      var fin = pr.bottom - (parseFloat(pcs.paddingBottom) || 0) - (parseFloat(pcs.borderBottomWidth) || 0);
+      tope = Math.max(0, Math.min(vh - MARGEN_ABAJO - r.bottom, fin - bloque.getBoundingClientRect().bottom));
+    }
+    var haciaArriba, baja = 0, lugar;
+    if (h <= abajo) haciaArriba = false; else if (h <= arriba) haciaArriba = true; else if (h <= arriba + tope) {
+      haciaArriba = true;
+      baja = h - arriba;
+    } else if (abajo >= arriba + tope) {
+      haciaArriba = false;
+      lugar = abajo;
+    } else {
+      haciaArriba = true;
+      baja = tope;
+      lugar = arriba + tope;
+    }
+    caja.classList.toggle("arriba", haciaArriba);
+    if (baja > 0) {
+      bloque.style.transition = "transform " + DUR + "ms " + RESORTE;
+      bloque.style.transform = "translateY(" + Math.ceil(baja) + "px)";
+      empujado = bloque;
+    }
+    if (lugar != null) ul.style.maxHeight = Math.max(0, Math.floor(lugar)) + "px";
   }
   window.IMOrientarLista = orientarLista;
   window.IMSoltarEmpuje = soltarEmpuje;
