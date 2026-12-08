@@ -651,7 +651,12 @@
     "Chino simplificado": "chi_sim",
     "Chino tradicional": "chi_tra",
     "Japonés": "jpn",
-    Coreano: "kor"
+    Coreano: "kor",
+    Checo: "ces",
+    Eslovaco: "slk",
+    Sueco: "swe",
+    Turco: "tur",
+    Indonesio: "ind"
   };
   var modOcr = null, ocrIdiomas = "", ocrTrabajador = null;
   function libOcr() {

@@ -141,7 +141,7 @@
     });
     if (x.slug === "extraer-texto-de-imagen") r.forEach(function(o) {
       if (o[0] === "Resultado" && /copiarlo/i.test(o[1])) o[1] = "Archivo de texto (.txt)";
-      if (o[0] === "Idiomas" && !x.resumen && !x.opciones) o[1] = /^en/i.test(navigator.language || "") ? "Inglés" : IMT("{0} de {1}", [ 2, 20 ]);
+      if (o[0] === "Idiomas" && !x.resumen && !x.opciones) o[1] = /^en/i.test(navigator.language || "") ? "Inglés" : IMT("{0} de {1}", [ 2, 25 ]);
     });
     return r;
   }

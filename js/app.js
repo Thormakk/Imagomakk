@@ -1929,7 +1929,7 @@
     ul.style.maxHeight = "";
     if (caja.classList.contains("desp")) ul.classList.toggle("ancha", $$("li", ul).length > 12);
     var vh = window.innerHeight, r = b.getBoundingClientRect(), h = altoLista(ul);
-    var der = r.right, izq = ul.classList.contains("ancha") ? Math.max(0, der - Math.min(740, document.documentElement.clientWidth - 32)) : r.left;
+    var der = r.right, izq = ul.classList.contains("ancha") ? Math.max(0, der - Math.min(ul.classList.contains("vp") ? 760 : 740, document.documentElement.clientWidth - 32)) : r.left;
     var bloque = caja.closest(".h-opciones");
     var piso = vh - MARGEN_ABAJO, techo = techoBarra();
     $$('.anuncio, [aria-label="Publicidad"]').forEach(function(an) {

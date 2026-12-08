@@ -614,7 +614,7 @@
         return IM_ES(li);
       });
       return sel.length === 0 ? "Ninguno" : sel.length <= 2 ? sel.map(function(x) {
-        return window.TR ? TR(x) : x;
+        return NATIVO[x] || (window.TR ? TR(x) : x);
       }).join(", ") : sel.length + " idiomas";
     }
   };
@@ -624,9 +624,11 @@
     var sel = items.filter(function(it) {
       return elegidos.indexOf(it) >= 0;
     });
-    return '<div class="desp" data-multi="1" data-valor-propio="1"><button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + '</span> <span class="desp-valor">' + esc(sel.length <= 2 ? sel.join(", ") : sel.length + " idiomas") + "</span></span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul class="desp-lista" id="' + id + '" role="listbox" aria-multiselectable="true" aria-label="' + esc(rotulo) + '" hidden>' + items.map(function(it) {
+    return '<div class="desp" data-multi="1" data-valor-propio="1"><button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + '</span> <span class="desp-valor">' + esc(sel.length <= 2 ? sel.map(function(x) {
+      return NATIVO[x] || x;
+    }).join(", ") : sel.length + " idiomas") + "</span></span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul class="desp-lista vp" id="' + id + '" role="listbox" aria-multiselectable="true" aria-label="' + esc(rotulo) + '" hidden data-no-traducir="">' + items.map(function(it) {
       var b = BANDERA_IDIOMA[it];
-      return '<li role="option" tabindex="-1" aria-selected="' + (elegidos.indexOf(it) >= 0) + '" data-es="' + esc(it) + '">' + (b ? '<img class="li-bandera" src="/img/' + b + '.svg" alt="" width="20" height="20" loading="lazy">' : "") + esc(it) + "</li>";
+      return '<li role="option" tabindex="-1" aria-selected="' + (elegidos.indexOf(it) >= 0) + '" data-es="' + esc(it) + '" data-es-fijo="">' + (b ? '<img class="li-bandera" src="/img/' + b + '.svg" alt="" width="20" height="20" loading="lazy">' : "") + "<span>" + esc(NATIVO[it] || it) + "</span></li>";
     }).join("") + "</ul></div>";
   }
   var BANDERA_IDIOMA = {
@@ -649,7 +651,40 @@
     "Chino simplificado": "banderas/zh",
     "Chino tradicional": "paises/tw",
     "Japonés": "banderas/ja",
-    Coreano: "banderas/ko"
+    Coreano: "banderas/ko",
+    Checo: "banderas/cs",
+    Eslovaco: "banderas/sk",
+    Sueco: "banderas/sv",
+    Turco: "banderas/tr",
+    Indonesio: "banderas/id"
+  };
+  BANDERA_IDIOMA["Árabe"] = "paises/arabe";
+  var NATIVO = {
+    Indonesio: "Indonesia",
+    "Catalán": "Català",
+    Checo: "Čeština",
+    "Alemán": "Deutsch",
+    "Inglés": "English",
+    "Español": "Español",
+    "Francés": "Français",
+    Italiano: "Italiano",
+    "Neerlandés": "Nederlands",
+    Polaco: "Polski",
+    "Portugués": "Português",
+    Rumano: "Română",
+    Eslovaco: "Slovenčina",
+    Sueco: "Svenska",
+    Turco: "Türkçe",
+    Griego: "Ελληνικά",
+    Ruso: "Русский",
+    Ucraniano: "Українська",
+    Hebreo: "עברית",
+    "Árabe": "العربية",
+    Hindi: "हिन्दी",
+    "Chino simplificado": "简体中文",
+    "Chino tradicional": "繁體中文",
+    "Japonés": "日本語",
+    Coreano: "한국어"
   };
   function opcionColor(rotulo, valor, ui) {
     if (rotulo !== "Fondo") return null;
@@ -1285,7 +1320,7 @@
       });
     }
   };
-  var NOMBRES_IDIOMA = Object.keys(IMMotor.IDIOMAS);
+  var NOMBRES_IDIOMA = [ "Indonesio", "Catalán", "Checo", "Alemán", "Inglés", "Español", "Francés", "Italiano", "Neerlandés", "Polaco", "Portugués", "Rumano", "Eslovaco", "Sueco", "Turco", "Griego", "Ruso", "Ucraniano", "Hebreo", "Árabe", "Hindi", "Chino simplificado", "Chino tradicional", "Japonés", "Coreano" ];
   function idiomasIniciales() {
     var nav = (navigator.language || "es").slice(0, 2), mapa = {
       es: "Español",
@@ -1306,7 +1341,12 @@
       hi: "Hindi",
       zh: "Chino simplificado",
       ja: "Japonés",
-      ko: "Coreano"
+      ko: "Coreano",
+      cs: "Checo",
+      sk: "Eslovaco",
+      sv: "Sueco",
+      tr: "Turco",
+      id: "Indonesio"
     };
     var l = [ mapa[nav] || "Español" ];
     if (l[0] !== "Inglés") l.push("Inglés");
