@@ -1151,7 +1151,7 @@
       $("#lugar-zona-portada").insertBefore(estado, sugeridas);
       $("#zona .zona-titulo").textContent = textoZonaPortada[0];
       $("#zona .boton-elegir").textContent = textoZonaPortada[1];
-      document.title = "Imagomakk — Tus imágenes, resueltas en tu propio equipo";
+      document.title = "Imagomakk — Tus imágenes, resueltas en tu propio equipo.";
     } else if (ruta.tipo === "herramienta") {
       pintarHerramienta(C.herramientas[ruta.slug]);
       vigilarTrabajo();
