@@ -649,7 +649,7 @@
     Hebreo: "paises/il",
     Hindi: "banderas/hi",
     "Chino simplificado": "banderas/zh",
-    "Chino tradicional": "paises/tw",
+    "Chino tradicional": "paises/chino-tradicional",
     "Japonés": "banderas/ja",
     Coreano: "banderas/ko",
     Checo: "banderas/cs",
