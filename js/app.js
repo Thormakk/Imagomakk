@@ -2135,9 +2135,7 @@
       $("#zona .zona-titulo").textContent = h.zona[0];
       $("#zona .boton-elegir").textContent = h.zona[1];
     }
-    $$("[data-anuncio-carga]").forEach(function(e) {
-      e.textContent = "Carga " + cargasAnuncio;
-    });
+    pintarCargas();
     $("#procesar").addEventListener("click", procesarHerramienta);
     conVisor = false;
     oyentesElegir = [];

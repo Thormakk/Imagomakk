@@ -1,4 +1,4 @@
-var VERSION = "imagomakk-2026-12-08-169";
+var VERSION = "imagomakk-2026-12-08-170";
 
 var BASE = "imagomakk-base-" + VERSION, PESADO = "imagomakk-pesado-24";
 
