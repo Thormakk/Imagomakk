@@ -4280,3 +4280,67 @@
   };
   if (document.body) arrancar(); else document.addEventListener("DOMContentLoaded", arrancar);
 })();
+/* (08/12/2026, revisión de AdSense; Marcelo aprobó) El cuadro de espera nunca tapa un anuncio: mientras está abierto,
+   el oscurecido deja a la vista cada anuncio (un hueco con su forma) y el cuadro va al espacio libre más cercano al
+   centro, a 56 px de cualquier anuncio (si no entra, a 16). Se recalcula en cada cuadro de animación porque el anuncio
+   de la columna se mueve al desplazar la página. Igual en Foliomakk, Imagomakk y Auremakk. */
+(function () {
+  var SEP = 56, BORDE = 12, andando = false;
+  function visibles() {
+    var out = [], vh = innerHeight;
+    document.querySelectorAll(".anuncio").forEach(function (a) {
+      if (a.closest(".procesando")) return;
+      var r = a.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < vh && getComputedStyle(a).visibility !== "hidden") out.push(r);
+    });
+    return out;
+  }
+  function centroLibre(ads, x0, x1, alto, sep) {
+    var vh = innerHeight, tramos = [[BORDE, vh - BORDE]];
+    ads.forEach(function (r) {
+      if (r.right + sep <= x0 || r.left - sep >= x1) return;
+      var a = r.top - sep, b = r.bottom + sep, n = [];
+      tramos.forEach(function (t) {
+        if (b <= t[0] || a >= t[1]) n.push(t);
+        else { if (a > t[0]) n.push([t[0], a]); if (b < t[1]) n.push([b, t[1]]); }
+      });
+      tramos = n;
+    });
+    var medio = vh / 2, mejor = null, dist = 1e9;
+    tramos.forEach(function (t) {
+      if (t[1] - t[0] < alto) return;
+      var c = Math.min(Math.max(medio, t[0] + alto / 2), t[1] - alto / 2), d = Math.abs(c - medio);
+      if (d < dist) { dist = d; mejor = c; }
+    });
+    return mejor;
+  }
+  function ajustar(capa) {
+    var ads = visibles(), vw = innerWidth, vh = innerHeight;
+    if (ads.length) {
+      var d = "M0 0H" + vw + "V" + vh + "H0Z";
+      ads.forEach(function (r) { d += "M" + r.left + " " + r.top + "H" + r.right + "V" + r.bottom + "H" + r.left + "Z"; });
+      capa.style.clipPath = "path(evenodd,'" + d + "')";
+    } else capa.style.clipPath = "";
+    var caja = capa.firstElementChild;
+    if (!caja) return;
+    var c = null;
+    if (ads.length) {
+      var alto = caja.offsetHeight, x0 = (vw - caja.offsetWidth) / 2, x1 = vw - x0;
+      c = centroLibre(ads, x0, x1, alto, SEP);
+      if (c === null) c = centroLibre(ads, x0, x1, alto, 16);
+    }
+    caja.style.translate = c === null ? "" : "0 " + Math.round(c - vh / 2) + "px";
+  }
+  function vuelta() {
+    var capas = document.querySelectorAll(".procesando");
+    if (!capas.length) { andando = false; return; }
+    capas.forEach(ajustar);
+    requestAnimationFrame(vuelta);
+  }
+  function mirar() {
+    new MutationObserver(function () {
+      if (!andando && document.querySelector(".procesando")) { andando = true; requestAnimationFrame(vuelta); }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.body) mirar(); else document.addEventListener("DOMContentLoaded", mirar);
+})();

@@ -1137,7 +1137,7 @@ body.sec-ventana-oculta #vista-herramienta{visibility:hidden;animation:none}
 body.sec-ventana-sale::before,body.sec-ventana-sale #vista-herramienta{opacity:0;transition:opacity .46s var(--resorte)}
 .sec-tarjeta .sec-tarjeta-sub{font-weight:400;color:var(--sec);font-size:14px;margin-top:-6px}
 .secuencias #resultados{margin-top:24px}
-.texto-lado .sec-lado{margin:0 0 40px}
+.texto-lado .sec-lado{margin:0 0 56px}
 .texto-lado .sec-lado:empty{display:none}
 .sec-lado .sec-acciones{margin:0;gap:22px;align-items:stretch}
 .sec-lado .sec-procesar{flex-direction:column;align-items:stretch;gap:8px;font-size:14px}
@@ -1154,7 +1154,7 @@ body.sec-ventana-sale::before,body.sec-ventana-sale #vista-herramienta{opacity:0
 body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidden!important}
 .sec-trabajo .proc-sub{margin:-4px 0 0;font-size:14px;color:var(--sec);min-height:1.2em;text-align:center}
 .sec-trabajo .proc-sub:empty{display:none}
-.texto-lado .sec-lado2{margin:40px 0 0}
+.texto-lado .sec-lado2{margin:56px 0 0}
 .texto-lado .sec-lado2:empty{display:none}
 .sec-tarjeta-listas{padding:16px;border:.5px solid var(--linea2);border-radius:8px;background:var(--hoja);display:flex;flex-direction:column;gap:18px}
 .sec-tarjeta-listas .sec-listas{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
