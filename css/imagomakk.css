@@ -1232,3 +1232,6 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 html{background:var(--bg);color-scheme:light;scrollbar-gutter:stable}
 html[data-tema="tinta"]{color-scheme:dark}
+iframe{color-scheme:normal}
+
+.h-opciones > .boton-principal:nth-child(1 of :not([hidden])){margin-top:0}

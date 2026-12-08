@@ -991,6 +991,7 @@
       passive: true
     });
     window.addEventListener("resize", medir);
+    if (window.ResizeObserver) new ResizeObserver(medir).observe(cab);
     cab.addEventListener("focusin", function(e) {
       var v = true;
       try {
@@ -1912,7 +1913,7 @@
     ul.style.visibility = vis;
     return h;
   }
-  var empujado = null, ESPACIO_BARRA = 14, MARGEN_ABAJO = 14, AIRE_ANUNCIO = 8;
+  var empujado = null, ESPACIO_BARRA = 14, MARGEN_ABAJO = 14, AIRE_ANUNCIO = 48;
   function techoBarra() {
     var cab = $(".cabecera"), rc = cab ? cab.getBoundingClientRect() : null;
     return (rc && rc.bottom > 0 ? rc.bottom : 0) + ESPACIO_BARRA;
