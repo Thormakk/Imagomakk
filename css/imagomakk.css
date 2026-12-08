@@ -1239,3 +1239,6 @@ iframe{color-scheme:normal}
 .desp-lista.ancha.vp li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .desp-lista.ancha.vp li[aria-selected="true"],.desp-lista.ancha.vp li[aria-selected="true"]:hover{background:var(--acento);border-color:var(--acento);color:var(--hoja);font-weight:700}
 @media (max-width:779px){.desp-lista.ancha.vp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.texto-legal p,.texto-legal li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}.texto-legal p a[href^="http"],.texto-legal li a[href^="http"]{display:block;width:fit-content}}
+
+.texto-legal a[href^="http"]{overflow-wrap:anywhere}
