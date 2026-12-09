@@ -1242,3 +1242,7 @@ iframe{color-scheme:normal}
 @media (min-width:1024px){.texto-legal p,.texto-legal li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}.texto-legal p a[href^="http"],.texto-legal li a[href^="http"]{display:block;width:fit-content}}
 
 .texto-legal a[href^="http"]{overflow-wrap:anywhere}
+.acciones-lista{justify-content:flex-start;flex-wrap:wrap}
+.acciones-lista button:not(.quitar-todos){border:.5px solid var(--acento);border-radius:6px;padding:0 14px;min-height:40px;color:var(--acento);transition:color .46s var(--resorte),border-color .46s var(--resorte)}
+.acciones-lista button:not(.quitar-todos):hover{color:var(--acento-hover);border-color:var(--acento-hover)}
+.acciones-lista .quitar-todos{margin-left:auto}
