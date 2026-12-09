@@ -721,12 +721,6 @@ export default {
         error: "servidor"
       }, 500);
     }
-    const resp = await env.ASSETS.fetch(req);
-    if (!/^\/(vendor|fuentes|img)\//.test(url.pathname) && /(\/|\.html|\.css|\.js|\.mjs|\.json)$/.test(url.pathname)) {
-      const r = new Response(resp.body, resp);
-      r.headers.set("cache-control", "no-cache");
-      return r;
-    }
-    return resp;
+    return env.ASSETS.fetch(req);
   }
 };
