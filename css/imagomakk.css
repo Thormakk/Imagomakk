@@ -1246,3 +1246,4 @@ iframe{color-scheme:normal}
 .acciones-lista button:not(.quitar-todos){border:.5px solid var(--acento);border-radius:6px;padding:0 14px;min-height:40px;color:var(--acento);transition:color .46s var(--resorte),border-color .46s var(--resorte)}
 .acciones-lista button:not(.quitar-todos):hover{color:var(--acento-hover);border-color:var(--acento-hover)}
 .acciones-lista .quitar-todos{margin-left:auto}
+.panel-herr-abierto .cabecera{position:relative}
