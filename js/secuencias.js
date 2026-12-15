@@ -438,7 +438,15 @@
         return a.original || a.file || a;
       });
       if (!originales.length) return;
-      var actuales = originales.slice(), cancel = false, fuera = [], esperando = null;
+      var actuales = originales.slice(), cancel = false, fuera = [], esperando = null, cerrada = false;
+      var terminar = function(f) {
+        if (cerrada) return;
+        cerrada = true;
+        if (esperando) esperando = null;
+        fin();
+        IM.archivosNuevos(originales);
+        f();
+      };
       var capa = function() {
         var c = document.createElement("div");
         c.className = "procesando sec-trabajo";
@@ -457,9 +465,10 @@
         $("button", c).addEventListener("click", function() {
           if (cancel) return;
           cancel = true;
-          this.disabled = true;
-          this.textContent = IMT("Cancelando…");
           P.cortar();
+          terminar(function() {
+            avisar(IMT("Cancelado. Tus archivos siguen cargados."), true);
+          });
         });
         return {
           texto: function(t) {
@@ -607,8 +616,8 @@
           });
         });
       }, Promise.resolve()).then(function() {
-        fin();
-        IM.archivosNuevos(originales);
+        if (cancel || cerrada) return;
+        terminar(function() {});
         if (fuera.length) avisar([].concat.apply([], fuera), true); else {
           avisoTxt = "";
           pintar();
@@ -627,10 +636,9 @@
           });
         }, 500);
       }, function(e) {
-        if (esperando) esperando = null;
-        fin();
-        IM.archivosNuevos(originales);
-        avisar(e && e.cancelado ? IMT("Cancelado. Tus archivos siguen cargados.") : e && e.k != null ? [ IMT("La secuencia se detuvo en el paso {0}, {1}.", [ e.k + 1, nombre(lista[e.k].slug) ]), e.motivo ] : IMT("No se pudo terminar. Tus archivos siguen cargados."), true);
+        terminar(function() {
+          avisar(e && e.cancelado ? IMT("Cancelado. Tus archivos siguen cargados.") : e && e.k != null ? [ IMT("La secuencia se detuvo en el paso {0}, {1}.", [ e.k + 1, nombre(lista[e.k].slug) ]), e.motivo ] : IMT("No se pudo terminar. Tus archivos siguen cargados."), true);
+        });
       });
     },
     opcionesDePaso: function(slug, opciones, rotulo, listo) {

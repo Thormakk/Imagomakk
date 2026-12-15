@@ -65,9 +65,24 @@
       return IMMotor.esRaw(f);
     });
     if (raws.length) {
-      var capa = capaEspera(), cancel = false, hechas = [], malas = [];
+      var capa = capaEspera(), cancel = false, hechas = [], malas = [], listo = false;
+      var terminar = function() {
+        if (listo) return;
+        listo = true;
+        capa.cerrar();
+        var fin = files.map(function(f) {
+          if (!IMMotor.esRaw(f)) return f;
+          var x = hechas.filter(function(h) {
+            return h[0] === f;
+          })[0];
+          return x ? x[1] : null;
+        }).filter(Boolean);
+        if (fin.length) agregarYa(fin);
+        if (malas.length && !cancel) aviso(malas.join(", ") + ": este navegador no puede abrir ese formato de imagen.");
+      };
       capa.alCancelar(function() {
         cancel = true;
+        terminar();
       });
       var cad = Promise.resolve();
       raws.forEach(function(f, i) {
@@ -81,18 +96,7 @@
           });
         });
       });
-      cad.then(function() {
-        capa.cerrar();
-        var fin = files.map(function(f) {
-          if (!IMMotor.esRaw(f)) return f;
-          var x = hechas.filter(function(h) {
-            return h[0] === f;
-          })[0];
-          return x ? x[1] : null;
-        }).filter(Boolean);
-        if (fin.length) agregarYa(fin);
-        if (malas.length) aviso(malas.join(", ") + ": este navegador no puede abrir ese formato de imagen.");
-      });
+      cad.then(terminar);
       return;
     }
     agregarYa(files);
@@ -2400,8 +2404,10 @@
       return x[0];
     });
   }
+  var avisoCancelado = -1;
   function procesar(op) {
     op = op || {};
+    if (avisoCancelado === avisoTok) aviso("");
     var capa = capaEspera();
     capa.texto(op.textoInicial || "Procesando…");
     var cancelado = false, viejo = false;
@@ -2419,10 +2425,32 @@
       }
     };
     capa.alCancelar(function() {
-      if (enCurso) enCurso.cancelar();
+      if (enCurso !== yo || forzado) return;
+      yo.cancelar();
+      forzado = true;
+      try {
+        IMMotor.cancelar();
+        IMMotor.soltarOcr();
+      } catch (x) {}
+      capa.cerrar();
+      enCurso = null;
+      if (captura) {
+        var capC = captura;
+        captura = null;
+        capC.mal({
+          codigo: "cancelado"
+        }, "");
+        return;
+      }
+      contar({
+        accion: "procesar",
+        resultado: "cancelado"
+      });
+      aviso("Cancelado. Tus archivos siguen cargados.");
+      avisoCancelado = avisoTok;
     });
     var alAvanzar = function(t) {
-      capa.texto(t);
+      if (!forzado) capa.texto(t);
     };
     return Promise.resolve().then(function() {
       return op.preparar(alAvanzar, function() {
@@ -4280,15 +4308,12 @@
   };
   if (document.body) arrancar(); else document.addEventListener("DOMContentLoaded", arrancar);
 })();
-/* (08/12/2026, revisión de AdSense; Marcelo aprobó) El cuadro de espera nunca tapa un anuncio: mientras está abierto,
-   el oscurecido deja a la vista cada anuncio (un hueco con su forma) y el cuadro va al espacio libre más cercano al
-   centro, a 56 px de cualquier anuncio (si no entra, a 16). Se recalcula en cada cuadro de animación porque el anuncio
-   de la columna se mueve al desplazar la página. Igual en Foliomakk, Imagomakk y Auremakk. */
-(function () {
+
+(function() {
   var SEP = 56, BORDE = 12, andando = false;
   function visibles() {
     var out = [], vh = innerHeight;
-    document.querySelectorAll(".anuncio").forEach(function (a) {
+    document.querySelectorAll(".anuncio").forEach(function(a) {
       if (a.closest(".procesando")) return;
       var r = a.getBoundingClientRect();
       if (r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < vh && getComputedStyle(a).visibility !== "hidden") out.push(r);
@@ -4296,21 +4321,26 @@
     return out;
   }
   function centroLibre(ads, x0, x1, alto, sep) {
-    var vh = innerHeight, tramos = [[BORDE, vh - BORDE]];
-    ads.forEach(function (r) {
+    var vh = innerHeight, tramos = [ [ BORDE, vh - BORDE ] ];
+    ads.forEach(function(r) {
       if (r.right + sep <= x0 || r.left - sep >= x1) return;
       var a = r.top - sep, b = r.bottom + sep, n = [];
-      tramos.forEach(function (t) {
-        if (b <= t[0] || a >= t[1]) n.push(t);
-        else { if (a > t[0]) n.push([t[0], a]); if (b < t[1]) n.push([b, t[1]]); }
+      tramos.forEach(function(t) {
+        if (b <= t[0] || a >= t[1]) n.push(t); else {
+          if (a > t[0]) n.push([ t[0], a ]);
+          if (b < t[1]) n.push([ b, t[1] ]);
+        }
       });
       tramos = n;
     });
     var medio = vh / 2, mejor = null, dist = 1e9;
-    tramos.forEach(function (t) {
+    tramos.forEach(function(t) {
       if (t[1] - t[0] < alto) return;
       var c = Math.min(Math.max(medio, t[0] + alto / 2), t[1] - alto / 2), d = Math.abs(c - medio);
-      if (d < dist) { dist = d; mejor = c; }
+      if (d < dist) {
+        dist = d;
+        mejor = c;
+      }
     });
     return mejor;
   }
@@ -4318,7 +4348,9 @@
     var ads = visibles(), vw = innerWidth, vh = innerHeight;
     if (ads.length) {
       var d = "M0 0H" + vw + "V" + vh + "H0Z";
-      ads.forEach(function (r) { d += "M" + r.left + " " + r.top + "H" + r.right + "V" + r.bottom + "H" + r.left + "Z"; });
+      ads.forEach(function(r) {
+        d += "M" + r.left + " " + r.top + "H" + r.right + "V" + r.bottom + "H" + r.left + "Z";
+      });
       capa.style.clipPath = "path(evenodd,'" + d + "')";
     } else capa.style.clipPath = "";
     var caja = capa.firstElementChild;
@@ -4333,14 +4365,23 @@
   }
   function vuelta() {
     var capas = document.querySelectorAll(".procesando");
-    if (!capas.length) { andando = false; return; }
+    if (!capas.length) {
+      andando = false;
+      return;
+    }
     capas.forEach(ajustar);
     requestAnimationFrame(vuelta);
   }
   function mirar() {
-    new MutationObserver(function () {
-      if (!andando && document.querySelector(".procesando")) { andando = true; requestAnimationFrame(vuelta); }
-    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function() {
+      if (!andando && document.querySelector(".procesando")) {
+        andando = true;
+        requestAnimationFrame(vuelta);
+      }
+    }).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
   }
   if (document.body) mirar(); else document.addEventListener("DOMContentLoaded", mirar);
 })();

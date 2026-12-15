@@ -124,6 +124,10 @@
     return new Promise(function(ok) {
       setTimeout(ok, yaCargados ? 0 : 400);
     }).then(function() {
+      if (cortado) throw {
+        texto: "cancelado",
+        codigo: "cancelado"
+      };
       var oa = ajustarOpciones(slug, opciones);
       if (oa) IM.ponerOpciones(oa);
       return esperarListo(igual ? 6e3 : 12e4);
