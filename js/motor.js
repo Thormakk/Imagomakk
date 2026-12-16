@@ -658,7 +658,7 @@
     Turco: "tur",
     Indonesio: "ind"
   };
-  var modOcr = null, ocrIdiomas = "", ocrTrabajador = null;
+  var modOcr = null, ocrIdiomas = "", ocrTrabajador = null, ocrAvance = null, corteOcr = 0;
   function libOcr() {
     return modOcr || (modOcr = new Promise(function(ok, mal) {
       if (window.Tesseract) return ok(window.Tesseract);
@@ -688,7 +688,7 @@
           corePath: BASE + "vendor/tesseract/core/",
           langPath: BASE + "vendor/tesseract/idiomas/",
           logger: function(m) {
-            if (alAvance) alAvance(m);
+            if (ocrAvance) ocrAvance(m);
           }
         });
       }).then(function(w) {
@@ -703,22 +703,177 @@
       };
     });
   }
-  function leerTexto(f, codigos, alAvance) {
-    var actual = null;
-    return lectorOcr(codigos, function(m) {
-      actual = m;
-      if (alAvance) alAvance(m);
-    }).then(function(w) {
-      return bitmap(f).then(function(img) {
-        return w.recognize(aCanvas(img), {}, {
-          blocks: true
+  function calidadOcr(data) {
+    var n = 0, suma = 0, seguras = 0;
+    (data.blocks || []).forEach(function(b) {
+      (b.paragraphs || []).forEach(function(p) {
+        (p.lines || []).forEach(function(l) {
+          (l.words || []).forEach(function(w) {
+            var t = String(w.text || "").replace(/[^0-9A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/g, "");
+            if (!t.length) return;
+            n += t.length;
+            suma += (w.confidence || 0) * t.length;
+            if (w.confidence >= 60 && t.length >= 2) seguras += t.length;
+          });
         });
       });
-    }).then(function(r) {
-      return r.data;
+    });
+    return {
+      media: n ? suma / n : 0,
+      seguras: seguras
+    };
+  }
+  function imagenLimpia(img, sigma, maxLado) {
+    var e = Math.min(1, (maxLado || 4e3) / Math.max(img.width, img.height));
+    var W = Math.max(1, Math.round(img.width * e)), H = Math.max(1, Math.round(img.height * e)), c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    var ctx = c.getContext("2d", {
+      willReadFrequently: true
+    });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, W, H);
+    if (sigma > 0) ctx.filter = "blur(" + (sigma * e).toFixed(2) + "px)";
+    ctx.drawImage(img, 0, 0, W, H);
+    ctx.filter = "none";
+    var id = ctx.getImageData(0, 0, W, H), d = id.data, n = W * H, k, x, y, neg = new Uint8Array(n);
+    var bw = Math.ceil(W / 4), bh = Math.ceil(H / 4), nb = bw * bh, rb = Math.max(2, Math.round(Math.max(8, Math.round(W / 40)) / 4));
+    var sY = new Float32Array(nb), cnt = new Float32Array(nb);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var p = 4 * (y * W + x), bi = (y >> 2) * bw + (x >> 2);
+      sY[bi] += d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29 >> 8;
+      cnt[bi]++;
+    }
+    for (k = 0; k < nb; k++) sY[k] /= cnt[k];
+    var IB = new Float64Array((bw + 1) * (bh + 1)), claro = new Uint8Array(nb), yy, xx;
+    for (yy = 0; yy < bh; yy++) {
+      var fb = 0;
+      for (xx = 0; xx < bw; xx++) {
+        fb += sY[yy * bw + xx];
+        IB[(yy + 1) * (bw + 1) + xx + 1] = IB[yy * (bw + 1) + xx + 1] + fb;
+      }
+    }
+    for (yy = 0; yy < bh; yy++) {
+      var by0 = Math.max(0, yy - rb), by1 = Math.min(bh, yy + rb + 1);
+      for (xx = 0; xx < bw; xx++) {
+        var bx0 = Math.max(0, xx - rb), bx1 = Math.min(bw, xx + rb + 1);
+        claro[yy * bw + xx] = (IB[by1 * (bw + 1) + bx1] - IB[by0 * (bw + 1) + bx1] - IB[by1 * (bw + 1) + bx0] + IB[by0 * (bw + 1) + bx0]) / ((bx1 - bx0) * (by1 - by0)) >= 100 ? 1 : 0;
+      }
+    }
+    sY = cnt = IB = null;
+    var r = Math.max(8, Math.round(W / 40)), I = new Float64Array((W + 1) * (H + 1)), pasada;
+    for (pasada = 0; pasada < 2; pasada++) {
+      for (y = 0; y < H; y++) {
+        var fila = 0;
+        for (x = 0; x < W; x++) {
+          var q = 4 * (y * W + x);
+          fila += pasada ? Math.min(d[q], d[q + 1], d[q + 2]) : d[q + 1];
+          I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + fila;
+        }
+      }
+      for (y = 0; y < H; y++) {
+        var y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+        for (x = 0; x < W; x++) {
+          if (claro[(y >> 2) * bw + (x >> 2)] === pasada) continue;
+          var x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1), q2 = 4 * (y * W + x);
+          var media = (I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+          neg[y * W + x] = pasada ? Math.min(d[q2], d[q2 + 1], d[q2 + 2]) > media + 10 ? 1 : 0 : d[q2 + 1] < media - 10 ? 1 : 0;
+        }
+      }
+    }
+    I = null;
+    claro = null;
+    var L = Math.max(20, Math.round(W / 30)), linea = new Uint8Array(n), a, q3, nLinea = 0;
+    for (y = 0; y < H; y++) for (x = 0; x < W; ) {
+      if (!neg[y * W + x]) {
+        x++;
+        continue;
+      }
+      a = x;
+      while (x < W && neg[y * W + x]) x++;
+      if (x - a >= L) for (q3 = a; q3 < x; q3++) linea[y * W + q3] = 1;
+    }
+    for (x = 0; x < W; x++) for (y = 0; y < H; ) {
+      if (!neg[y * W + x]) {
+        y++;
+        continue;
+      }
+      a = y;
+      while (y < H && neg[y * W + x]) y++;
+      if (y - a >= L) for (q3 = a; q3 < y; q3++) linea[q3 * W + x] = 1;
+    }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var v = neg[y * W + x];
+      if (v) for (var dy = -2; dy <= 2 && v; dy++) {
+        var y2 = y + dy;
+        if (y2 < 0 || y2 >= H) continue;
+        for (var dx = -2; dx <= 2; dx++) {
+          var x2 = x + dx;
+          if (x2 >= 0 && x2 < W && linea[y2 * W + x2]) {
+            v = 0;
+            break;
+          }
+        }
+      }
+      var t = v ? 0 : 255, o = 4 * (y * W + x);
+      d[o] = d[o + 1] = d[o + 2] = t;
+      d[o + 3] = 255;
+      nLinea += linea[y * W + x];
+    }
+    ctx.putImageData(id, 0, 0);
+    c.lineas = nLinea / (W + H);
+    return c;
+  }
+  function leerTexto(f, codigos, alAvance) {
+    var g0 = corteOcr, base = 0, tramo = .6;
+    ocrAvance = function(m) {
+      if (!alAvance) return;
+      if (/recognizing/.test(m.status)) alAvance({
+        status: m.status,
+        progress: base + (m.progress || 0) * tramo
+      }); else alAvance(m);
+    };
+    var cortado = function() {
+      if (g0 !== corteOcr) throw {
+        codigo: "cancelado"
+      };
+    };
+    return lectorOcr(codigos).then(function(w) {
+      return bitmap(f).then(function(img) {
+        var c = aCanvas(img);
+        return w.recognize(c, {}, {
+          blocks: true
+        }).then(function(r) {
+          cortado();
+          var mejor = r.data, cal = calidadOcr(mejor);
+          if (cal.media >= 70 && imagenLimpia(c, 0, 1200).lineas < 2) return mejor;
+          var cad = Promise.resolve();
+          [ c.width / 1e3, 0 ].forEach(function(sg, i) {
+            cad = cad.then(function() {
+              cortado();
+              base = .6 + i * .2;
+              tramo = .2;
+              return w.recognize(imagenLimpia(c, sg), {}, {
+                blocks: true
+              }).then(function(r2) {
+                var c2 = calidadOcr(r2.data);
+                if (c2.seguras > cal.seguras) {
+                  mejor = r2.data;
+                  cal = c2;
+                }
+              });
+            });
+          });
+          return cad.then(function() {
+            cortado();
+            return mejor;
+          });
+        });
+      });
     });
   }
   function soltarOcr() {
+    corteOcr++;
     if (ocrTrabajador) {
       ocrTrabajador.terminate();
       ocrTrabajador = null;
