@@ -1293,3 +1293,5 @@ iframe{color-scheme:normal}
 .anuncio > div.ap-x .ap-col .ap-tit{font-size:15px;line-height:1.25;color:#E8EAF0}
 .anuncio > div.ap-x .ap-caja .ap-titulo{font-size:15px;line-height:1.25;color:#E8EAF0}
 .anuncio > div.ap-x .ap-franja .ap-texto,.anuncio > div.ap-x .ap-chica .ap-texto{text-align:left}
+.anuncio > div.ap-x .ap-caja,.anuncio > div.ap-x .ap-caja .ap-titulo{text-align:left}
+.ap-gp.ap-gp-n{scale:.873}

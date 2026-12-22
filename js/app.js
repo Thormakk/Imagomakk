@@ -1089,7 +1089,8 @@
       zh: "zh-cn",
       uk: "en"
     };
-    return '<img class="ap-gp" src="/img/gp/' + (m[l] || l) + '.png" alt="Google Play" width="646" height="250">';
+    var f = m[l] || l;
+    return '<img class="ap-gp' + (f === "en" ? "" : " ap-gp-n") + '" src="/img/gp/' + f + '.png" alt="Google Play" width="646" height="250">';
   }
   var KA_ENLACE = ' href="' + KA_URL + '" target="_blank" rel="noopener"';
   function KA_FRANJA() {
