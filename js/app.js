@@ -1080,6 +1080,31 @@
     estado.innerHTML = n === 0 ? "" : n === 1 ? "<b>1 archivo listo.</b> Elegí abajo la herramienta con la que querés procesarlo." : "<b>" + n + " archivos listos.</b> Elegí abajo la herramienta con la que querés procesarlos.";
   }
   var ESCRITORIO = !!window.IMAGOMAKK_ESCRITORIO;
+  var KA_URL = "https://play.google.com/store/apps/details?id=com.thormakk.keyarmor&referrer=utm_source%3Dimagomakk%26utm_medium%3Daviso%26utm_campaign%3Dweb";
+  function KA_INSIGNIA() {
+    var l = (document.documentElement.lang || "es").toLowerCase().slice(0, 2);
+    var m = {
+      es: "es-419",
+      pt: "pt-br",
+      zh: "zh-cn",
+      uk: "en"
+    };
+    return '<img class="ap-gp" src="/img/gp/' + (m[l] || l) + '.png" alt="Google Play" width="646" height="250">';
+  }
+  var KA_ENLACE = ' href="' + KA_URL + '" target="_blank" rel="noopener"';
+  function KA_FRANJA() {
+    return '<a class="ap-franja"' + KA_ENLACE + '><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  function KA_CAJA() {
+    return '<a class="ap-caja"' + KA_ENLACE + '><b class="ap-titulo">Tus contraseñas, solo en tu teléfono</b><span class="ap-texto">KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  function KA_CHICA() {
+    return '<a class="ap-chica"' + KA_ENLACE + '><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  function KA_COLUMNA() {
+    return '<a class="ap-col"' + KA_ENLACE + '><span class="ap-ic"></span><b class="ap-tit">Tus contraseñas, solo en tu teléfono</b><span class="ap-sep"></span><span class="ap-it">Gestor de contraseñas para Android</span><span class="ap-it">Sin cuenta</span><span class="ap-it">Tus datos cifrados en tu teléfono</span><span class="ap-it">Plan gratuito con contraseñas ilimitadas</span><span class="ap-sep"></span><span class="ap-pr">Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  var ANUNCIOS_DE = "propios";
   var VISTA = !!window.IMAGOMAKK_VISTA || ESCRITORIO;
   var ruta = {
     tipo: "portada"
@@ -1233,7 +1258,26 @@
     var w = caja.offsetWidth;
     return w >= 728 ? "728x90" : w >= 468 ? "468x60" : "";
   }
+  var AVISOS_POR_MEDIDA = {
+    "728x90": KA_FRANJA,
+    "468x60": KA_CHICA,
+    "300x250": KA_CAJA,
+    "160x600": KA_COLUMNA
+  };
+  function llenarPropios() {
+    var d = document.documentElement;
+    if (ESCRITORIO || d.classList.contains("sin-anuncios") || d.classList.contains("sin-anuncio-pagina")) return;
+    $$(".anuncio > div").forEach(function(caja) {
+      if (!caja.getClientRects().length || !caja.offsetWidth) return;
+      var m = medidaAnuncio(caja), h = AVISOS_POR_MEDIDA[m];
+      if (!h || caja.getAttribute("data-ap") === m) return;
+      caja.setAttribute("data-ap", m);
+      caja.className = (caja.className + " ap-x").trim();
+      caja.innerHTML = h();
+    });
+  }
   function llenarAnuncios(renovar) {
+    if (ANUNCIOS_DE === "propios") return llenarPropios();
     if (!anunciosReales()) return;
     $$(".anuncio > div").forEach(function(caja) {
       if (!caja.getClientRects().length || !caja.offsetWidth) return;

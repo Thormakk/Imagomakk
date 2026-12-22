@@ -1246,3 +1246,50 @@ iframe{color-scheme:normal}
 .acciones-lista button:not(.quitar-todos):hover{color:var(--acento-hover);border-color:var(--acento-hover)}
 .acciones-lista .quitar-todos{margin-left:auto}
 .panel-herr-abierto .cabecera{position:relative}
+.aviso-propio a{text-decoration:none;color:#E8EAF0}
+.ap-franja-lugar{display:flex;flex-direction:column;align-items:center;margin:56px 0 8px}
+.ap-franja{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;width:728px;max-width:100%;height:90px;padding:0 0 0 18px;border:1px solid #1B2D45;border-radius:6px;background:#0D1B2A}
+.ap-franja::before{content:"";flex:0 0 56px;height:56px;border-radius:12px;background:url(/img/ka-icon.png) center/cover}
+.ap-franja .ap-texto{flex:1;font-size:14px;line-height:1.4}
+.ap-caja-lugar{margin-top:46px;display:flex;justify-content:center}
+.ap-caja{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;width:300px;max-width:100%;height:250px;padding:16px 16px 0;border:1px solid #1B2D45;border-radius:6px;background:#0D1B2A;overflow:hidden}
+.ap-caja .ap-titulo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.25}
+.ap-caja .ap-titulo::before{content:"";flex:0 0 40px;height:40px;border-radius:9px;background:url(/img/ka-icon.png) center/cover}
+.ap-caja .ap-texto{font-size:12px;line-height:1.27;color:#9AA3B2;text-align:justify;text-justify:inter-word}
+.ap-boton{display:flex;justify-content:center;align-items:center;align-self:stretch}
+.ap-gp{display:block;height:auto}
+.ap-franja .ap-boton{flex:0 0 234px;width:234px;margin-left:-14px}
+.ap-franja .ap-gp{width:170px;margin:0}
+.ap-caja .ap-boton{flex:1 1 auto;margin:-8px 0 0;min-height:54px}
+.ap-caja .ap-gp{width:140px}
+@media (max-width:779px){.ap-franja-lugar{display:none}.ap-caja-lugar{justify-content:center}}
+.escritorio .aviso-propio,[data-escritorio] .aviso-propio{display:none}
+.anuncio > div.ap-x{display:block;padding:0;border:0;background:none;overflow:hidden;color:#E8EAF0}
+.produccion .anuncio > div.ap-x,.produccion .anuncio > div.ap-x *{color:revert}
+.anuncio > div.ap-x a{display:flex;color:#E8EAF0;text-decoration:none}
+.anuncio > div.ap-x .ap-franja,.anuncio > div.ap-x .ap-caja,.anuncio > div.ap-x .ap-chica,.anuncio > div.ap-x .ap-col{margin:0}
+.ap-chica{box-sizing:border-box;width:468px;max-width:100%;height:60px;align-items:center;padding-left:10px;gap:10px;border:1px solid #1B2D45;border-radius:6px;background:#0D1B2A;overflow:hidden}
+.ap-chica::before{content:"";flex:0 0 40px;height:40px;border-radius:9px;background:url(/img/ka-icon.png) center/cover}
+.ap-chica .ap-texto{flex:1;font-size:12px;line-height:1.3;text-align:left}
+.ap-chica .ap-boton{flex:0 0 138px;width:138px;margin-left:-10px;align-self:stretch}
+.ap-chica .ap-gp{width:115px}
+.ap-col{box-sizing:border-box;width:160px;height:600px;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:14px 12px;border:1px solid #1B2D45;border-radius:6px;background:#0D1B2A;overflow:hidden}
+.ap-col .ap-ic{display:block;width:64px;height:64px;border-radius:14px;background:url(/img/ka-icon.png) center/cover}
+.ap-col .ap-tit{font-weight:600;font-size:15px;line-height:1.25}
+.ap-col .ap-it{display:block;font-size:12.5px;line-height:1.3}
+.ap-col .ap-sep{display:block;width:36px;height:1px;background:#1B2D45}
+.ap-col .ap-pr{display:block;font-size:11.5px;line-height:1.3;color:#9AA3B2}
+.ap-col .ap-boton{display:flex;justify-content:center}
+.ap-col .ap-gp{width:150px}
+.anuncio > div.ap-x .ap-franja,.anuncio > div.ap-x .ap-caja{width:100%}
+.anuncio > div.ap-x span,.anuncio > div.ap-x b{text-transform:none;letter-spacing:normal;font-weight:inherit}
+.anuncio > div.ap-x .ap-tit,.anuncio > div.ap-x .ap-titulo{font-weight:600}
+.anuncio > div.ap-x .ap-texto{font-size:inherit}
+.anuncio > div.ap-x .ap-franja .ap-texto{font-size:14px;line-height:1.4;color:#E8EAF0}
+.anuncio > div.ap-x .ap-caja .ap-texto{font-size:12px;line-height:1.27;color:#9AA3B2;text-align:justify;text-justify:inter-word}
+.anuncio > div.ap-x .ap-chica .ap-texto{font-size:12px;line-height:1.3;color:#E8EAF0}
+.anuncio > div.ap-x .ap-col .ap-it{font-size:12.5px;line-height:1.3;color:#E8EAF0}
+.anuncio > div.ap-x .ap-col .ap-pr{font-size:11.5px;line-height:1.3;color:#9AA3B2}
+.anuncio > div.ap-x .ap-col .ap-tit{font-size:15px;line-height:1.25;color:#E8EAF0}
+.anuncio > div.ap-x .ap-caja .ap-titulo{font-size:15px;line-height:1.25;color:#E8EAF0}
+.anuncio > div.ap-x .ap-franja .ap-texto,.anuncio > div.ap-x .ap-chica .ap-texto{text-align:left}
