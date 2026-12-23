@@ -1092,18 +1092,223 @@
     var f = m[l] || l;
     return '<img class="ap-gp' + (f === "en" ? "" : " ap-gp-n") + '" src="/img/gp/' + f + '.png" alt="Google Play" width="646" height="250">';
   }
+  var KA_TX = {
+    en: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "With Premium: backup to Google Drive, Time Machine, and an app disguised as a calculator",
+      "Gestor de contraseñas para Android": "Password Manager for Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - password manager for Android. No account. Your data encrypted on your phone. Free plan with unlimited passwords. With Premium: Google Drive backup, Time Machine to go back, and an app that disguises itself as a calculator.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: your passwords only on your phone. No account, and unlimited passwords for free.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: your passwords only on your phone. No account. Free.",
+      "Plan gratuito con contraseñas ilimitadas": "Free plan with unlimited passwords",
+      "Sin cuenta": "No account",
+      "Tus contraseñas, solo en tu teléfono": "Your passwords, only on your phone",
+      "Tus datos cifrados en tu teléfono": "Your encrypted data on your phone"
+    },
+    cs: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "S Premium: záloha do Google Drive, Time Machine a aplikace maskovaná jako kalkulačka",
+      "Gestor de contraseñas para Android": "Správce hesel pro Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - správce hesel pro Android. Bez účtu. Vaše data zašifrovaná ve vašem telefonu. Bezplatný tarif s neomezeným počtem hesel. S Premium: záloha na Google Drive, Time Machine pro návrat zpět a aplikace, která se maskuje jako kalkulačka.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: vaše hesla jen ve vašem telefonu. Bez účtu a s neomezeným počtem hesel zdarma.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: hesla pouze na telefonu. Žádný účet. Zdarma.",
+      "Plan gratuito con contraseñas ilimitadas": "Bezplatný plán s neomezeným počtem hesel",
+      "Sin cuenta": "Bez účtu",
+      "Tus contraseñas, solo en tu teléfono": "Vaše hesla, jen ve vašem telefonu",
+      "Tus datos cifrados en tu teléfono": "Vaše zašifrovaná data na telefonu"
+    },
+    de: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Mit Premium: Backup auf Google Drive, Time Machine und eine App, die als Taschenrechner getarnt ist",
+      "Gestor de contraseñas para Android": "Passwortmanager für Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - Passwortmanager für Android. Ohne Konto. Ihre Daten verschlüsselt auf Ihrem Handy. Kostenloser Plan mit unbegrenzt vielen Passwörtern. Mit Premium: Backup in Google Drive, Time Machine zum Zurückgehen und eine App, die sich als Taschenrechner tarnt.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: Ihre Passwörter nur auf Ihrem Handy. Ohne Konto und mit unbegrenzt vielen Passwörtern kostenlos.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: Ihre Passwörter nur auf Ihrem Handy. Kein Konto. Kostenlos.",
+      "Plan gratuito con contraseñas ilimitadas": "Kostenloser Tarif mit unbegrenzten Passwörtern",
+      "Sin cuenta": "Kein Konto",
+      "Tus contraseñas, solo en tu teléfono": "Ihre Passwörter nur auf Ihrem Handy",
+      "Tus datos cifrados en tu teléfono": "Ihre verschlüsselten Daten auf Ihrem Handy"
+    },
+    fr: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Avec Premium : sauvegarde sur Google Drive, Time Machine et une application déguisée en calculatrice",
+      "Gestor de contraseñas para Android": "Gestionnaire de mots de passe pour Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - gestionnaire de mots de passe pour Android. Sans compte. Vos données chiffrées sur votre téléphone. Offre gratuite avec mots de passe illimités. Avec Premium : sauvegarde sur Google Drive, Time Machine pour revenir en arrière et une application qui se déguise en calculatrice.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor : vos mots de passe uniquement sur votre téléphone. Sans compte, et mots de passe illimités gratuitement.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor : vos mots de passe uniquement sur votre téléphone. Pas de compte. Gratuit.",
+      "Plan gratuito con contraseñas ilimitadas": "Plan gratuit avec mots de passe illimités",
+      "Sin cuenta": "Sans compte",
+      "Tus contraseñas, solo en tu teléfono": "Vos mots de passe, uniquement sur votre téléphone",
+      "Tus datos cifrados en tu teléfono": "Vos données chiffrées sur votre téléphone"
+    },
+    hi: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Premium में: Google Drive में बैकअप, Time Machine और कैलकुलेटर का रूप लेने वाला ऐप",
+      "Gestor de contraseñas para Android": "Android के लिए पासवर्ड मैनेजर",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - Android के लिए पासवर्ड मैनेजर। बिना खाते के। आपका डेटा आपके फ़ोन में एन्क्रिप्ट रहता है। मुफ़्त प्लान में असीमित पासवर्ड। Premium में: Google Drive में बैकअप, पीछे लौटने के लिए Time Machine और कैलकुलेटर का रूप लेने वाला ऐप।",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: आपके पासवर्ड सिर्फ़ आपके फ़ोन में। बिना खाते के, और मुफ़्त में असीमित पासवर्ड।",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: आपके पासवर्ड सिर्फ़ आपके फ़ोन में। बिना खाते के। मुफ़्त।",
+      "Plan gratuito con contraseñas ilimitadas": "मुफ़्त प्लान में असीमित पासवर्ड",
+      "Sin cuenta": "बिना खाते के",
+      "Tus contraseñas, solo en tu teléfono": "आपके पासवर्ड, सिर्फ़ आपके फ़ोन में",
+      "Tus datos cifrados en tu teléfono": "आपके फोन पर आपका एन्क्रिप्टेड डेटा"
+    },
+    id: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Dengan Premium: cadangan ke Google Drive, Time Machine, dan aplikasi yang disamarkan sebagai kalkulator",
+      "Gestor de contraseñas para Android": "Manajer Kata Sandi untuk Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - pengelola kata sandi untuk Android. Tanpa akun. Data Anda terenkripsi di ponsel Anda. Paket gratis dengan kata sandi tak terbatas. Dengan Premium: cadangan di Google Drive, Time Machine untuk kembali ke sebelumnya, dan aplikasi yang menyamar sebagai kalkulator.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: kata sandi Anda hanya di ponsel Anda. Tanpa akun dan kata sandi tak terbatas secara gratis.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: kata sandi hanya di ponsel. Tidak ada akun. Gratis.",
+      "Plan gratuito con contraseñas ilimitadas": "Paket gratis dengan kata sandi tanpa batas",
+      "Sin cuenta": "Tanpa akun",
+      "Tus contraseñas, solo en tu teléfono": "Kata sandi Anda, hanya di ponsel Anda",
+      "Tus datos cifrados en tu teléfono": "Data terenkripsi Anda di ponsel Anda"
+    },
+    it: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Con Premium: backup su Google Drive, Time Machine e un'app mascherata da calcolatrice",
+      "Gestor de contraseñas para Android": "Password Manager per Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - gestore di password per Android. Senza account. I tuoi dati cifrati sul tuo telefono. Piano gratuito con password illimitate. Con Premium: backup su Google Drive, Time Machine per tornare indietro e un'app che si traveste da calcolatrice.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: le tue password solo sul tuo telefono. Senza account e con password illimitate gratis.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: le tue password solo sul telefono. Nessun account. Gratis.",
+      "Plan gratuito con contraseñas ilimitadas": "Piano gratuito con password illimitate",
+      "Sin cuenta": "Senza account",
+      "Tus contraseñas, solo en tu teléfono": "Le tue password, solo sul tuo telefono",
+      "Tus datos cifrados en tu teléfono": "I tuoi dati crittografati sul tuo telefono"
+    },
+    ja: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Premium：Google Driveへのバックアップ、Time Machine、電卓に偽装するアプリ",
+      "Gestor de contraseñas para Android": "Android用パスワードマネージャー",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - Android用パスワードマネージャー。アカウント不要。データはスマートフォン内で暗号化。無料プランはパスワード無制限。Premiumでは、Google Driveへのバックアップ、元に戻せるTime Machine、電卓に偽装するアプリが使えます。",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor：パスワードはスマートフォンの中だけに。アカウント不要で、無料でパスワード無制限。",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor：パスワードはスマートフォンの中だけに。アカウント不要。無料。",
+      "Plan gratuito con contraseñas ilimitadas": "無料プランはパスワード無制限",
+      "Sin cuenta": "アカウント不要",
+      "Tus contraseñas, solo en tu teléfono": "パスワードは、あなたのスマートフォンの中だけに保管",
+      "Tus datos cifrados en tu teléfono": "あなたのスマートフォンの暗号化されたデータ"
+    },
+    ko: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Premium: Google Drive 백업, Time Machine, 계산기로 위장하는 앱",
+      "Gestor de contraseñas para Android": "안드로이드용 비밀번호 관리자",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - Android용 비밀번호 관리자. 계정 없음. 데이터는 휴대폰에서 암호화됩니다. 무료 플랜은 비밀번호 무제한. Premium에서는 Google Drive 백업, 이전으로 되돌리는 Time Machine, 계산기로 위장하는 앱을 쓸 수 있습니다.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: 비밀번호는 내 휴대폰에만. 계정 없이, 무료로 비밀번호 무제한.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: 비밀번호는 내 휴대폰에만. 계정 없음. 무료.",
+      "Plan gratuito con contraseñas ilimitadas": "무료 플랜은 비밀번호 무제한",
+      "Sin cuenta": "계정 없음",
+      "Tus contraseñas, solo en tu teléfono": "비밀번호는 내 휴대폰에만",
+      "Tus datos cifrados en tu teléfono": "휴대폰에 저장된 암호화된 데이터"
+    },
+    nl: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Met Premium: back-up naar Google Drive, Time Machine en een app vermomd als rekenmachine",
+      "Gestor de contraseñas para Android": "Wachtwoordmanager voor Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - wachtwoordmanager voor Android. Zonder account. Je gegevens versleuteld op je telefoon. Gratis abonnement met onbeperkt wachtwoorden. Met Premium: back-up in Google Drive, Time Machine om terug te gaan en een app die zich vermomt als rekenmachine.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: je wachtwoorden alleen op je telefoon. Zonder account en gratis onbeperkt wachtwoorden.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: je wachtwoorden alleen op je telefoon. Geen account. Gratis.",
+      "Plan gratuito con contraseñas ilimitadas": "Gratis abonnement met onbeperkte wachtwoorden",
+      "Sin cuenta": "Geen account",
+      "Tus contraseñas, solo en tu teléfono": "Je wachtwoorden, alleen op je telefoon",
+      "Tus datos cifrados en tu teléfono": "Je versleutelde gegevens op je telefoon"
+    },
+    pl: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Z Premium: kopia zapasowa na Google Drive, Time Machine oraz aplikację ukrytą jako kalkulator",
+      "Gestor de contraseñas para Android": "Menedżer haseł na Androida",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - menedżer haseł na Androida. Bez konta. Twoje dane zaszyfrowane na Twoim telefonie. Darmowy plan z nieograniczoną liczbą haseł. W Premium: kopia zapasowa w Google Drive, Time Machine do cofania zmian i aplikacja, która udaje kalkulator.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: Twoje hasła tylko na Twoim telefonie. Bez konta i z nieograniczoną liczbą haseł za darmo.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: hasła tylko na telefonie. Brak konta. Za darmo.",
+      "Plan gratuito con contraseñas ilimitadas": "Darmowy plan z nieograniczoną liczbą haseł",
+      "Sin cuenta": "Bez konta",
+      "Tus contraseñas, solo en tu teléfono": "Twoje hasła, tylko na Twoim telefonie",
+      "Tus datos cifrados en tu teléfono": "Twoje zaszyfrowane dane na telefonie"
+    },
+    pt: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Com Premium: backup para Google Drive, Time Machine e um aplicativo disfarçado de calculadora",
+      "Gestor de contraseñas para Android": "Gerenciador de senhas para Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - gerenciador de senhas para Android. Sem conta. Seus dados criptografados no seu celular. Plano gratuito com senhas ilimitadas. Com o Premium: backup no Google Drive, Time Machine para voltar atrás e um app que se disfarça de calculadora.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: suas senhas só no seu celular. Sem conta e com senhas ilimitadas de graça.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: suas senhas somente no celular. Sem conta. Grátis.",
+      "Plan gratuito con contraseñas ilimitadas": "Plano gratuito com senhas ilimitadas",
+      "Sin cuenta": "Sem conta",
+      "Tus contraseñas, solo en tu teléfono": "Suas senhas, só no seu celular",
+      "Tus datos cifrados en tu teléfono": "Seus dados criptografados no seu telefone"
+    },
+    ru: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "С Premium: резервное копирование в Google Drive, Time Machine и приложение, замаскированное под калькулятор",
+      "Gestor de contraseñas para Android": "Менеджер паролей для Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - менеджер паролей для Android. Без аккаунта. Ваши данные зашифрованы на вашем телефоне. Бесплатный тариф с неограниченным числом паролей. В Premium: резервная копия в Google Drive, Time Machine для возврата назад и приложение, которое маскируется под калькулятор.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: ваши пароли только на вашем телефоне. Без аккаунта и с неограниченным числом паролей бесплатно.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: ваши пароли только на вашем телефоне. Без аккаунта. Бесплатно.",
+      "Plan gratuito con contraseñas ilimitadas": "Бесплатный тариф с неограниченным количеством паролей",
+      "Sin cuenta": "Без аккаунта",
+      "Tus contraseñas, solo en tu teléfono": "Ваши пароли только на вашем телефоне",
+      "Tus datos cifrados en tu teléfono": "Ваши зашифрованные данные на телефоне"
+    },
+    sk: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "S Premium: záloha na Google Drive, Time Machine a aplikáciu maskovanú ako kalkulačka",
+      "Gestor de contraseñas para Android": "Správca hesiel pre Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - správca hesiel pre Android. Bez účtu. Vaše údaje zašifrované vo vašom telefóne. Bezplatný plán s neobmedzeným počtom hesiel. S Premium: záloha na Google Drive, Time Machine na návrat späť a aplikácia, ktorá sa maskuje ako kalkulačka.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: vaše heslá iba vo vašom telefóne. Bez účtu a s neobmedzeným počtom hesiel zadarmo.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: vaše heslá iba v telefóne. Žiadny účet. Zadarmo.",
+      "Plan gratuito con contraseñas ilimitadas": "Bezplatný plán s neobmedzeným počtom hesiel",
+      "Sin cuenta": "Bez účtu",
+      "Tus contraseñas, solo en tu teléfono": "Vaše heslá, iba vo vašom telefóne",
+      "Tus datos cifrados en tu teléfono": "Vaše zašifrované dáta vo vašom telefóne"
+    },
+    sv: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Med Premium: backup till Google Drive, Time Machine och en app förklädd till en miniräknare",
+      "Gestor de contraseñas para Android": "Lösenordshanterare för Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - lösenordshanterare för Android. Utan konto. Dina data krypterade i din telefon. Gratisplan med obegränsat antal lösenord. Med Premium: säkerhetskopia i Google Drive, Time Machine för att gå tillbaka och en app som förklär sig till en miniräknare.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: dina lösenord bara i din telefon. Utan konto och med obegränsat antal lösenord gratis.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: dina lösenord endast på din telefon. Inget konto. Gratis.",
+      "Plan gratuito con contraseñas ilimitadas": "Gratis abonnemang med obegränsade lösenord",
+      "Sin cuenta": "Utan konto",
+      "Tus contraseñas, solo en tu teléfono": "Dina lösenord, bara i din telefon",
+      "Tus datos cifrados en tu teléfono": "Dina krypterade data på din telefon"
+    },
+    tr: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "Premium ile: Google Drive, Time Machine ve hesap makinesi kılığında bir uygulamaya yedekleme",
+      "Gestor de contraseñas para Android": "Android için Şifre Yöneticisi",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - Android için şifre yöneticisi. Hesap gerekmez. Verileriniz telefonunuzda şifrelenir. Sınırsız şifre içeren ücretsiz plan. Premium ile: Google Drive'da yedekleme, geri dönmek için Time Machine ve hesap makinesi gibi görünen bir uygulama.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: şifreleriniz yalnızca telefonunuzda. Hesapsız ve ücretsiz sınırsız şifre.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: şifreleriniz yalnızca telefonunuzda. Hesap gerekmez. Ücretsiz.",
+      "Plan gratuito con contraseñas ilimitadas": "Sınırsız şifre içeren ücretsiz plan",
+      "Sin cuenta": "Hesap gerekmez",
+      "Tus contraseñas, solo en tu teléfono": "Şifreleriniz yalnızca telefonunuzda",
+      "Tus datos cifrados en tu teléfono": "Telefonunuzdaki şifrelenmiş verileriniz"
+    },
+    uk: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "З Premium: резервне копіювання на Google Drive, Time Machine та додаток, замаскований під калькулятор",
+      "Gestor de contraseñas para Android": "Менеджер паролів для Android",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - менеджер паролів для Android. Без облікового запису. Ваші дані зашифровані у вашому телефоні. Безкоштовний план із необмеженою кількістю паролів. У Premium: резервна копія в Google Drive, Time Machine для повернення назад і застосунок, що маскується під калькулятор.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor: ваші паролі лише у вашому телефоні. Без облікового запису та з необмеженою кількістю паролів безкоштовно.",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor: ваші паролі лише у вашому телефоні. Без облікового запису. Безкоштовно.",
+      "Plan gratuito con contraseñas ilimitadas": "Безкоштовний план з необмеженою кількістю паролів",
+      "Sin cuenta": "Без облікового запису",
+      "Tus contraseñas, solo en tu teléfono": "Ваші паролі лише у вашому телефоні",
+      "Tus datos cifrados en tu teléfono": "Ваші зашифровані дані на телефоні"
+    },
+    zh: {
+      "Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora": "升级 Premium 后：Google Drive 备份、Time Machine，以及伪装成计算器的应用",
+      "Gestor de contraseñas para Android": "安卓密码管理器",
+      "KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.": "KeyArmor - Android 密码管理器。无需账号。数据在手机上加密。免费版可存无限个密码。升级 Premium 后可使用：Google Drive 备份、可回到过去的 Time Machine，以及伪装成计算器的应用。",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.": "KeyArmor：密码只保存在你的手机上。无需账号，免费无限存储密码。",
+      "KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.": "KeyArmor：密码只保存在你的手机上。无需账号。免费。",
+      "Plan gratuito con contraseñas ilimitadas": "免费套餐，密码无限",
+      "Sin cuenta": "无需账号",
+      "Tus contraseñas, solo en tu teléfono": "你的密码，只在你的手机上",
+      "Tus datos cifrados en tu teléfono": "你手机上加密的数据"
+    }
+  };
+  function KT(t) {
+    var l = (document.documentElement.lang || "es").toLowerCase().slice(0, 2);
+    var x = KA_TX[l];
+    return x && x[t] || t;
+  }
   var KA_ENLACE = ' href="' + KA_URL + '" target="_blank" rel="noopener"';
   function KA_FRANJA() {
-    return '<a class="ap-franja"' + KA_ENLACE + '><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+    return '<a class="ap-franja"' + KA_ENLACE + '><span class="ap-texto">' + KT("KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.") + '</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
   }
   function KA_CAJA() {
-    return '<a class="ap-caja"' + KA_ENLACE + '><b class="ap-titulo">Tus contraseñas, solo en tu teléfono</b><span class="ap-texto">KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+    return '<a class="ap-caja"' + KA_ENLACE + '><b class="ap-titulo">' + KT("Tus contraseñas, solo en tu teléfono") + '</b><span class="ap-texto">' + KT("KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.") + '</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
   }
   function KA_CHICA() {
-    return '<a class="ap-chica"' + KA_ENLACE + '><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+    return '<a class="ap-chica"' + KA_ENLACE + '><span class="ap-texto">' + KT("KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.") + '</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
   }
   function KA_COLUMNA() {
-    return '<a class="ap-col"' + KA_ENLACE + '><span class="ap-ic"></span><b class="ap-tit">Tus contraseñas, solo en tu teléfono</b><span class="ap-sep"></span><span class="ap-it">Gestor de contraseñas para Android</span><span class="ap-it">Sin cuenta</span><span class="ap-it">Tus datos cifrados en tu teléfono</span><span class="ap-it">Plan gratuito con contraseñas ilimitadas</span><span class="ap-sep"></span><span class="ap-pr">Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+    return '<a class="ap-col"' + KA_ENLACE + '><span class="ap-ic"></span><b class="ap-tit">' + KT("Tus contraseñas, solo en tu teléfono") + '</b><span class="ap-sep"></span><span class="ap-it">' + KT("Gestor de contraseñas para Android") + '</span><span class="ap-it">' + KT("Sin cuenta") + '</span><span class="ap-it">' + KT("Tus datos cifrados en tu teléfono") + '</span><span class="ap-it">' + KT("Plan gratuito con contraseñas ilimitadas") + '</span><span class="ap-sep"></span><span class="ap-pr">' + KT("Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora") + '</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
   }
   var ANUNCIOS_DE = "propios";
   var VISTA = !!window.IMAGOMAKK_VISTA || ESCRITORIO;
@@ -1270,7 +1475,7 @@
     if (ESCRITORIO || d.classList.contains("sin-anuncios") || d.classList.contains("sin-anuncio-pagina")) return;
     $$(".anuncio > div").forEach(function(caja) {
       if (!caja.getClientRects().length || !caja.offsetWidth) return;
-      var m = medidaAnuncio(caja), h = AVISOS_POR_MEDIDA[m];
+      var m = medidaAnuncio(caja) || (caja.offsetWidth >= 240 ? "468x60" : ""), h = AVISOS_POR_MEDIDA[m];
       if (!h || caja.getAttribute("data-ap") === m) return;
       caja.setAttribute("data-ap", m);
       caja.className = (caja.className + " ap-x").trim();

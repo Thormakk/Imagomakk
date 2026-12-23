@@ -1295,3 +1295,10 @@ iframe{color-scheme:normal}
 .anuncio > div.ap-x .ap-franja .ap-texto,.anuncio > div.ap-x .ap-chica .ap-texto{text-align:left}
 .anuncio > div.ap-x .ap-caja,.anuncio > div.ap-x .ap-caja .ap-titulo{text-align:left}
 .ap-gp.ap-gp-n{scale:.873}
+@media (max-width:479px){
+  .anuncio > div.ap-x .ap-chica{height:80px;padding-left:12px;gap:8px}
+  .anuncio > div.ap-x .ap-chica::before{display:none}
+  .anuncio > div.ap-x .ap-chica .ap-texto{font-size:11px;line-height:1.25}
+  .anuncio > div.ap-x .ap-chica .ap-boton{flex:0 0 120px;width:120px;margin-left:0}
+  .anuncio > div.ap-x .ap-chica .ap-gp{width:104px}
+}
